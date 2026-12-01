@@ -88,3 +88,36 @@ test("has no horizontal scroll on a 390 px screen", async ({ page }) => {
   );
   expect(overflow).toBe(0);
 });
+
+test("a swipe that starts on a chart scrolls the page and leaves no tooltip", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "only a touch screen scrolls by swiping");
+  await open(page);
+  const plot = page.locator(".chart-plot").first();
+  await plot.scrollIntoViewIfNeeded();
+  const box = await plot.boundingBox();
+  if (!box) throw new Error("the chart has no box");
+  const tooltip = page.locator(".chart-tooltip");
+  // A tap shows the values under the finger, and they stay up after the finger lifts.
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(tooltip).toHaveCount(1);
+
+  // A vertical swipe from the chart scrolls the page: the browser takes the touch over, and the
+  // tooltip goes with it rather than stay up over a chart the visitor was only scrolling past.
+  const cdp = await page.context().newCDPSession(page);
+  const before = await page.evaluate(() => window.scrollY);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height * 0.6;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 12; i++) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: y - 25 * i }],
+    });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 100);
+  await expect(tooltip).toHaveCount(0);
+});

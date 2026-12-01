@@ -39,9 +39,12 @@ export function ReplayViewer() {
   useEffect(() => {
     if (!playing) return;
     let frame = 0;
-    let last = performance.now();
+    // Frame timestamps only. A frame's timestamp is when the frame began, which can be before
+    // this effect ran (the click that started playback), so measuring the first frame from
+    // performance.now() could step the clock back, to "-0.0 s"; the first frame only starts it.
+    let last: number | null = null;
     const tick = (now: number) => {
-      const elapsed = Math.min(0.1, (now - last) / 1000);
+      const elapsed = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
       last = now;
       setT((current) => Math.min(replay.duration, current + elapsed * speed));
       frame = requestAnimationFrame(tick);

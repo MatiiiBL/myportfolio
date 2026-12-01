@@ -91,6 +91,33 @@ test("the server and the ceiling change the run", async ({ page }) => {
   await expect(page.locator("figure").first()).toContainText("500 papers");
 });
 
+test("the papers-per-minute chart has room for every value of the run", async ({ page }) => {
+  await open(page);
+  await page.locator(".sim").scrollIntoViewIfNeeded();
+  // At a ceiling of 256 the rate over the last minute swings up to about 370 papers a minute.
+  await page
+    .getByRole("group", { name: "concurrency ceiling", exact: true })
+    .getByRole("radio", { name: "256", exact: true })
+    .check();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("slider", { name: "Simulated time" }).focus();
+  await page.keyboard.press("End");
+  const chart = page.locator(".live-chart").filter({ hasText: "Papers finished per minute" });
+  await expect(chart.locator(".chart-line")).toHaveCount(2);
+  // LiveChart flattens a value above its axis onto the plot's top edge, so no point of either
+  // line may lie on that edge. The y axis title sits 12 px above it.
+  const { highest, top } = await chart.evaluate((el) => {
+    const title = el.querySelector(".chart-axis-label");
+    const ys = [...el.querySelectorAll(".chart-line")].flatMap((line) =>
+      [...(line.getAttribute("d") ?? "").matchAll(/[ML][-\d.e]+,([-\d.e]+)/g)].map((m) =>
+        Number(m[1]),
+      ),
+    );
+    return { highest: Math.min(...ys), top: Number(title?.getAttribute("y")) + 12 };
+  });
+  expect(highest).toBeGreaterThan(top);
+});
+
 test("reduced motion shows the finished run, without playback", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);

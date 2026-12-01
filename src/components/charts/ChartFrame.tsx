@@ -116,6 +116,9 @@ export function ChartFrame({
         onPointerLeave={(event) => {
           if (event.pointerType !== "touch") setActive(null);
         }}
+        // A touch that turns into a scroll of the page is the browser's from then on (the plot
+        // keeps only sideways moves, to pick values), so the tooltip it opened goes.
+        onPointerCancel={() => setActive(null)}
         onKeyDown={onKeyDown}
         onFocus={() => setActive((a) => a ?? 0)}
         onBlur={() => setActive(null)}

@@ -32,6 +32,35 @@ for (const colorScheme of ["dark", "light"] as const) {
   });
 }
 
+test("the replay clock never runs backwards when playback starts", async ({ page }) => {
+  // A frame's timestamp is when the frame began, which in Chrome can be before the click that
+  // started playback was handled. Every frame here is stamped 50 ms early, so it always is.
+  await page.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => request((stamp) => callback(stamp - 50));
+  });
+  await open(page);
+  const time = page.locator(".replay__readout dd").first();
+  await time.evaluate((dd) => {
+    const shown: string[] = [];
+    Object.assign(window, { shown });
+    new MutationObserver(() => shown.push(dd.textContent ?? "")).observe(dd, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  });
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect.poll(async () => parseFloat((await time.textContent()) ?? "")).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "Pause" }).click();
+  const shown = await page.evaluate(() => (window as unknown as { shown: string[] }).shown);
+  const seconds = shown.map((text) => parseFloat(text));
+  expect(shown[0]).toBe("0.0 s");
+  for (const [i, s] of seconds.entries()) {
+    expect(s, shown.join(", ")).toBeGreaterThanOrEqual(i === 0 ? 0 : (seconds[i - 1] ?? 0));
+  }
+});
+
 test("the replay follows the keyboard", async ({ page }) => {
   await open(page);
   const slider = page.getByRole("slider");
