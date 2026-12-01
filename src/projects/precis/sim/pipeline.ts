@@ -799,3 +799,8 @@ export function papersPerMinute(samples: Sample[]): number[] {
     return span > 0 ? ((s.done - earlier.done) * 60) / span : 0;
   });
 }
+
+/** Papers finished per minute since the start of the run: the benchmark's measure. */
+export function averagePapersPerMinute(samples: Sample[]): number[] {
+  return samples.map((s) => (s.t > 0 ? (s.done * 60) / s.t : 0));
+}

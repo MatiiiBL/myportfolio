@@ -1,10 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Figure } from "../../components/Figure";
+import { papersChartTop } from "./chartTop";
 import { papersFinished } from "./finished";
 import bench from "./data/bench-throughput.json";
 import { LiveChart } from "./LiveChart";
 import { PaperGrid } from "./PaperGrid";
 import {
+  averagePapersPerMinute,
   BENCH_FAULTS,
   BENCH_LIMITS,
   NO_FAULTS,
@@ -97,14 +99,22 @@ export function PipelineSim() {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
 
+  // The run without a kill, and the run shown: the same one until the visitor sends SIGKILL.
+  const uninterrupted = useMemo(
+    () => simulate(scenarioFor(preset, ceiling, null)),
+    [preset, ceiling],
+  );
   const run = useMemo(
-    () => simulate(scenarioFor(preset, ceiling, killAt)),
-    [preset, ceiling, killAt],
+    () => (killAt === null ? uninterrupted : simulate(scenarioFor(preset, ceiling, killAt))),
+    [uninterrupted, preset, ceiling, killAt],
   );
   const end = run.samples.length - 1;
   const rates = useMemo(() => papersPerMinute(run.samples), [run]);
-  // The benchmark's measure: papers finished over the minutes elapsed.
-  const average = useMemo(() => run.samples.map((s) => (s.t > 0 ? (s.done * 60) / s.t : 0)), [run]);
+  const average = useMemo(() => averagePapersPerMinute(run.samples), [run]);
+  const papersTop = useMemo(
+    () => papersChartTop(uninterrupted.samples, run.samples),
+    [uninterrupted, run],
+  );
   const speed = Math.max(30, Math.round(end / PLAY_SECONDS));
   // Until it plays, the figure shows the finished run: in the prerendered HTML, before it
   // scrolls into view, and with reduced motion. The slider moves through it either way.
@@ -374,7 +384,7 @@ export function PipelineSim() {
               yLabel="papers/min"
               upTo={now}
               duration={end}
-              yMax={preset === "limits" ? 220 : preset === "overload" ? 60 : 100}
+              yMax={papersTop}
               series={[
                 { label: "since the start", color: 1, values: average },
                 { label: "over the last minute", color: "muted", values: rates },
