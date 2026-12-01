@@ -29,6 +29,20 @@ describe("scales", () => {
     expect(axisTicks(axis, scale, 600)).toEqual([1000, 2000, 5000, 10_000, 20_000]);
   });
 
+  it("gives a log axis narrower than its finest steps round values, as on a linear axis", () => {
+    const axis = { type: "log" as const };
+    const ticksOver = (domain: [number, number]) =>
+      axisTicks(axis, numericScale(axis, domain, [300, 0]), 300);
+    // Not one of 100, 150, 200, 300… (the finest log steps) lies inside these spans.
+    expect(ticksOver([160, 190])).toEqual([160, 170, 180, 190]);
+    expect(ticksOver([21, 29])).toEqual([22, 24, 26, 28]);
+    expect(ticksOver([3.1, 4.9])).toEqual([3.5, 4, 4.5]);
+    // One step inside is no scale to read the axis by.
+    expect(ticksOver([120, 180])).toEqual([120, 140, 160, 180]);
+    // Two are, and the log steps stay.
+    expect(ticksOver([140, 210])).toEqual([150, 200]);
+  });
+
   it("thins explicit ticks that would crowd a short axis, keeping both ends", () => {
     const axis = {
       type: "linear" as const,
