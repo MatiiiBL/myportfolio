@@ -82,8 +82,9 @@ export function tickCount(pixels: number, spacing = 64): number {
 /**
  * Tick values for a numeric axis spanning `pixels`, about one per `spacing` pixels (wider along
  * x, where labels sit side by side). Log axes show powers of ten when the domain spans two or
- * more decades, and the 1-2-5 sequence when it spans less, so labels never crowd. Explicit
- * ticks are thinned the same way when the axis is too short for all of them.
+ * more decades, and the 1-2-5 sequence when it spans less, so labels never crowd; a span too
+ * narrow for two of those gets round values, as a linear axis does. Explicit ticks are thinned
+ * the same way when the axis is too short for all of them.
  */
 export function axisTicks(
   axis: NumericAxis,
@@ -105,6 +106,9 @@ export function axisTicks(
         if (v >= lo * (1 - 1e-9) && v <= hi * (1 + 1e-9)) ticks.push(v);
       }
     }
+    // A span too narrow to hold two of the finest steps (160 to 190, say) is close to straight
+    // on a log scale, so it gets the round values a linear axis would, as d3's log ticks do.
+    if (ticks.length < 2) return scaleLinear().domain([lo, hi]).ticks(tickCount(pixels, spacing));
     const maxTicks = tickCount(pixels, spacing) + 1;
     if (ticks.length <= maxTicks) return ticks;
     const powers = ticks.filter((t) => Number.isInteger(Math.log10(t)));
