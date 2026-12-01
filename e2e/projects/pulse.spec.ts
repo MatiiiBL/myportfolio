@@ -63,6 +63,29 @@ test("the stepper follows the mouse and the keyboard", async ({ page }) => {
   await expect(announcement).toHaveAttribute("aria-live", "polite");
 });
 
+test("the inspector gives a PE's sum before and after each step's add", async ({ page }) => {
+  await open(page);
+  await page.locator(".array-grid .pe").first().click();
+  await page.getByRole("slider").focus();
+  await page.keyboard.press("Home");
+  const inspector = page.locator(".stepper__inspector");
+  const forward = page.getByRole("button", { name: "Forward one cycle" });
+  // PE (0, 0) multiplies its first pair in step 3 and adds the product in step 4, so its sum is
+  // still 0 during step 4 and the clock edge at the end of that step makes it the product.
+  for (let i = 0; i < 60 && !(await inspector.textContent())?.includes("step 3:"); i++) {
+    await forward.click();
+  }
+  const pair = /= (-?\d+) × (-?\d+)/.exec((await inspector.textContent()) ?? "");
+  expect(pair, "step 3 multiplies a pair").not.toBeNull();
+  const product = Number(pair?.[1]) * Number(pair?.[2]);
+  await forward.click();
+  await expect(inspector).toContainText(
+    `adds the product for k = 0 (${product}) to its sum, which goes from 0 to ${product} at the clock edge.`,
+  );
+  await forward.click();
+  await expect(inspector).toContainText(`to its sum, which goes from ${product} to `);
+});
+
 test("a smaller tile leaves the other PEs out", async ({ page }) => {
   await open(page);
   await page

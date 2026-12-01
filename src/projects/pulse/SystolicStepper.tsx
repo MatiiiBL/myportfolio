@@ -147,16 +147,22 @@ export function SystolicStepper() {
       return `${name} holds C[${si}][${sj}] = ${pe?.acc ?? 0}, final since step ${finishStep(si, sj, op.k) + 1}.`;
     }
     const pair = (k: number) => `A[${si}][${k}] × B[${sj}][${k}]`;
+    // The grid shows each sum as it stands during the step; the add lands at the clock edge that
+    // ends it, so the inspector gives the sum on both sides of that edge.
+    const before = pe?.acc ?? 0;
+    const after = (step === null ? undefined : snapshots[step + 1]?.pe[si]?.[sj]?.acc) ?? before;
+    const sum = `to its sum, which goes from ${before} to ${after} at the clock edge`;
+    const added = pe?.prod.value ?? 0;
     if (s === "active" && pe) {
       const k = pe.a.k;
       const product = `${pe.a.value} × ${pe.b.value}`;
       return k === 0
         ? `${name}, step ${step}: multiplies ${pair(0)} = ${product}, the first pair of its sum.`
-        : `${name}, step ${step}: multiplies ${pair(k)} = ${product} and adds the product for k = ${k - 1} to its sum, now ${pe.acc}.`;
+        : `${name}, step ${step}: multiplies ${pair(k)} = ${product} and adds the product for k = ${k - 1} (${added}) ${sum}.`;
     }
     const firstPair = si + sj + 3;
     if (step !== null && step > firstPair) {
-      return `${name}, step ${step}: adds its last product, for k = ${op.k - 1}, to its sum, now ${pe?.acc ?? 0}.`;
+      return `${name}, step ${step}: adds its last product, for k = ${op.k - 1} (${added}), ${sum}.`;
     }
     return `${name} waits: ${pair(0)} reaches it at step ${firstPair}.`;
   })();
