@@ -44,6 +44,11 @@ export interface ChartFrameProps extends ChartText {
   height: number | ((width: number) => number);
   /** Shown above the plot when there are two or more series. */
   legend?: LegendItem[];
+  /**
+   * Controls that change what the chart shows (a filter, a highlight) and any key they need,
+   * inside the figure panel above the legend and the plot.
+   */
+  controls?: ReactNode;
   /** The chart's data, for screen readers. */
   table: ChartTable;
   scan?: Scan | ((width: number) => Scan);
@@ -61,6 +66,7 @@ export function ChartFrame({
   caption,
   height: heightFor,
   legend,
+  controls,
   table,
   scan: scanFor = "x",
   draw,
@@ -103,6 +109,7 @@ export function ChartFrame({
 
   return (
     <Figure title={title} subtitle={subtitle} caption={caption}>
+      {controls}
       {legend && legend.length > 1 && <Legend items={legend} />}
       <div
         ref={plotRef}
