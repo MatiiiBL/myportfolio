@@ -109,6 +109,32 @@ export const projects: Project[] = [
     date: "Oct 2026",
   },
   {
+    slug: "minillm-metal",
+    name: "minillm-metal",
+    kicker: "GPU kernels · Metal",
+    tagline: "A Metal GPU backend for minillm, with a roofline analysis.",
+    summary:
+      "Every kernel of SmolLM2-135M's forward pass in Metal Shading Language, checked against " +
+      "minillm's scalar reference and PyTorch, and measured against the M4's own memory and " +
+      "compute ceilings. Prefill is 3.5× faster than minillm's CPU engine; decoding one " +
+      "sequence is a tie in BF16 and a loss in Q8_0.",
+    stats: [
+      { value: "3.5×", label: "faster 512-token prefill than the CPU engine, on an M4" },
+      { value: "55%", label: "of the M4 GPU's measured matrix-unit ceiling in that prefill" },
+      { value: "Exact", label: "greedy-token match with minillm's CPU engine and PyTorch" },
+    ],
+    tags: ["Metal", "C++20", "Objective-C++", "Python", "doctest"],
+    repo: gh("MatiiiBL/minillm-metal"),
+    links: [
+      {
+        label: "Roofline analysis",
+        href: `${gh("MatiiiBL/minillm-metal")}/blob/main/docs/roofline.md`,
+      },
+      { label: "Kernels", href: `${gh("MatiiiBL/minillm-metal")}/blob/main/docs/kernels.md` },
+    ],
+    date: "Nov 2026",
+  },
+  {
     slug: "tessera",
     name: "Tessera",
     kicker: "ML compiler · Python",

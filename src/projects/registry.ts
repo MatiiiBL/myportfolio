@@ -8,6 +8,7 @@ export const projectPages: Record<string, LazyExoticComponent<ComponentType>> = 
   apex: lazy(() => import("./apex/Page")),
   vecdex: lazy(() => import("./vecdex/Page")),
   minillm: lazy(() => import("./minillm/Page")),
+  "minillm-metal": lazy(() => import("./minillm-metal/Page")),
   tessera: lazy(() => import("./tessera/Page")),
   precis: lazy(() => import("./precis/Page")),
 };

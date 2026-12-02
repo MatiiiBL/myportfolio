@@ -1,0 +1,143 @@
+{
+  "headline": [
+    {
+      "workload": "prefill, 512 tokens, BF16",
+      "cpu": "2,465",
+      "gpu": "8,582",
+      "ratio": "3.48×",
+      "roof": "55% of MMA (1.99 TFLOP/s)"
+    },
+    {
+      "workload": "prefill, 512 tokens, Q8_0",
+      "cpu": "2,309",
+      "gpu": "8,894",
+      "ratio": "3.85×",
+      "roof": "57% of MMA"
+    },
+    {
+      "workload": "prefill, 512 tokens, F32",
+      "cpu": "2,174",
+      "gpu": "8,435",
+      "ratio": "3.88×",
+      "roof": "54% of MMA"
+    },
+    {
+      "workload": "prefill, 16 tokens, BF16",
+      "cpu": "1,826",
+      "gpu": "1,832",
+      "ratio": "1.01×",
+      "roof": "29% of DRAM (12% of MMA)"
+    },
+    {
+      "workload": "decode, batch 1, context 128, BF16",
+      "cpu": "252",
+      "gpu": "254",
+      "ratio": "1.01×",
+      "roof": "61% of DRAM (68%)"
+    },
+    {
+      "workload": "decode, batch 1, context 128, Q8_0",
+      "cpu": "428",
+      "gpu": "383",
+      "ratio": "0.89×",
+      "roof": "50% of DRAM (59%)"
+    },
+    {
+      "workload": "decode, batch 1, context 16, Q8_0",
+      "cpu": "452",
+      "gpu": "342",
+      "ratio": "0.76×",
+      "roof": "43% of DRAM (56%)"
+    },
+    {
+      "workload": "decode, batch 1, context 128, F32",
+      "cpu": "133",
+      "gpu": "155",
+      "ratio": "1.16×",
+      "roof": "74% of DRAM (79%)"
+    },
+    {
+      "workload": "decode, batch 32, context 128, BF16",
+      "cpu": "245 *",
+      "gpu": "2,769",
+      "ratio": "11.3× *",
+      "roof": "36% of DRAM (38%)"
+    }
+  ],
+  "prefill": {
+    "tokens": [16, 64, 128, 256, 512],
+    "formats": [
+      {
+        "format": "BF16",
+        "cpu": [1826.1, 2428.2, 2572.9, 2586.9, 2465.0],
+        "gpu": [1831.6, 5352.4, 7162.0, 8063.3, 8581.5],
+        "ratio": [1.01, 2.2, 2.78, 3.11, 3.48]
+      },
+      {
+        "format": "Q8_0",
+        "cpu": [1650.8, 2154.5, 2196.6, 2322.6, 2308.8],
+        "gpu": [1526.9, 5577.8, 7691.1, 8490.5, 8894.1],
+        "ratio": [0.92, 2.59, 3.51, 3.66, 3.85]
+      },
+      {
+        "format": "F32",
+        "cpu": [1581.5, 2119.2, 2270.0, 2261.6, 2173.7],
+        "gpu": [1664.2, 5137.7, 6775.2, 7655.8, 8435.0],
+        "ratio": [1.05, 2.43, 2.98, 3.39, 3.88]
+      }
+    ]
+  },
+  "batched": {
+    "format": "BF16",
+    "context": 128,
+    "sequences": [1, 2, 4, 8, 16, 32],
+    "gpu": [254.0, 494.3, 869.9, 1119.2, 1661.8, 2769.4],
+    "cpu": [252.4, 252.4, 251.5, 247.3, 246.5, 245.1],
+    "ratio": [1.01, 1.96, 3.47, 4.51, 6.75, 11.32]
+  },
+  "decodeStep": [
+    {
+      "format": "BF16",
+      "roof": 2.41,
+      "gpuKernels": 3.38,
+      "gpuExec": 3.53,
+      "gpuWall": 3.94,
+      "cpuOps": 3.91,
+      "cpuWall": 3.96,
+      "ratio": "1.01×"
+    },
+    {
+      "format": "Q8_0",
+      "roof": 1.31,
+      "gpuKernels": 2.13,
+      "gpuExec": 2.21,
+      "gpuWall": 2.61,
+      "cpuOps": 2.43,
+      "cpuWall": 2.34,
+      "ratio": "0.89×"
+    },
+    {
+      "format": "F32",
+      "roof": 4.76,
+      "gpuKernels": 5.9,
+      "gpuExec": 6.04,
+      "gpuWall": 6.45,
+      "cpuOps": 7.21,
+      "cpuWall": 7.51,
+      "ratio": "1.16×"
+    }
+  ],
+  "ceilings": [
+    { "ceiling": "GPU DRAM read", "value": "114.4 GB/s", "runs": "114.1–114.9" },
+    { "ceiling": "GPU fp32 FMA", "value": "3.54 TFLOP/s", "runs": "3.543–3.545" },
+    { "ceiling": "GPU fp32 SIMD-group MMA", "value": "3.64 TFLOP/s", "runs": "3.640–3.641" },
+    { "ceiling": "Empty dispatch, back to back", "value": "0.74 µs", "runs": "0.68–0.74" },
+    {
+      "ceiling": "Record, commit and wait, one dispatch",
+      "value": "163 µs",
+      "runs": "162–182"
+    },
+    { "ceiling": "CPU read, 10 threads", "value": "115.9 GB/s", "runs": "115.6–116.2" },
+    { "ceiling": "CPU read, 4 threads", "value": "73.4 GB/s", "runs": "73.4–73.4" }
+  ]
+}
