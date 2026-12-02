@@ -116,12 +116,18 @@ export const projects: Project[] = [
     summary:
       "Every kernel of SmolLM2-135M's forward pass in Metal Shading Language, checked against " +
       "minillm's scalar reference and PyTorch, and measured against the M4's own memory and " +
-      "compute ceilings. Prefill is 3.5× faster than minillm's CPU engine; decoding one " +
-      "sequence is a tie in BF16 and a loss in Q8_0.",
+      "compute ceilings. On an M4 MacBook Air a 512-token BF16 prefill is 3.48× faster than " +
+      "minillm's CPU engine; decoding one sequence is a tie in BF16 and a loss in Q8_0.",
     stats: [
-      { value: "3.5×", label: "faster 512-token prefill than the CPU engine, on an M4" },
-      { value: "55%", label: "of the M4 GPU's measured matrix-unit ceiling in that prefill" },
-      { value: "Exact", label: "greedy-token match with minillm's CPU engine and PyTorch" },
+      { value: "3.48×", label: "faster 512-token BF16 prefill than the CPU engine" },
+      {
+        value: "55%",
+        label: "of the M4 GPU's measured matrix-unit ceiling in that prefill, on execution time",
+      },
+      {
+        value: "Exact",
+        label: "greedy-token match with the CPU engine over 9 prompts of 96 tokens",
+      },
     ],
     tags: ["Metal", "C++20", "Objective-C++", "Python", "doctest"],
     repo: gh("MatiiiBL/minillm-metal"),

@@ -2,13 +2,17 @@
 
 Repository: [github.com/MatiiiBL/minillm-metal](https://github.com/MatiiiBL/minillm-metal),
 commit `869e082` (`869e082cbbd649ca269a41ad60f75ba6e9ce85ad`, "Docs: a second independent audit
-of the re-measured numbers"). Every measurement in it is the release build of commit `bcf06ad`
+of the re-measured numbers"; the repository's next commit, `48b3cd6`, only adds the license).
+Every measurement in it, except the two kinds below, is the release build of commit `bcf06ad`
 (`bcf06ad6d4e29fe18d4615ddb4314d0874491fcb`), with minillm at `bb17595`
 (`bb175958c4718f47f9609d5fa4c933b3a26eb255`, the commit the minillm page describes), on an Apple
 M4 MacBook Air (Mac16,12, 10-core GPU, 4 performance and 6 efficiency cores, 16 GB, macOS
 27.0.1). Each benchmark ran three times from a quiet machine at thermal state nominal, each
 weight format in its own process; the merged rows are in `results/*.jsonl`, whose `META` lines
-record the machine, both commits and the thermal state of every run.
+record the machine, both commits and the thermal state of every run. The exceptions, as the
+README states them: the heat figures under "Measured cool" are single runs of the earlier
+harness at commit `ced6f62`, some on a deliberately warm machine (`results/heat/`), and the
+later short-prefill ratios are three hand-run `bcf06ad` processes (`results/short-prefill/`).
 
 Numbers quoted in the page's prose (ceilings, shares of the roof, the decode-step breakdown, the
 heat measurements, the kernel design) are from the repository's `README.md`,

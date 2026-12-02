@@ -6,9 +6,9 @@ const GAP = 26;
 const LAYER = [
   { title: "RMSNorm → qkv", sub: "one fused [960, 576] weight" },
   { title: "rope_store_kv", sub: "rotate q, k; k, v into the cache" },
-  { title: "attention", sub: "split-K (decode) · MMA flash (prefill)" },
+  { title: "attention", sub: "split-K SIMD-group · MMA flash from 16–24 rows" },
   { title: "o_proj, + residual", sub: "the add fused into the epilogue" },
-  { title: "RMSNorm → SwiGLU", sub: "gate and up streamed in one pass" },
+  { title: "RMSNorm → SwiGLU", sub: "one fused matvec · two MMA calls + silu_mul" },
   { title: "down_proj, + residual", sub: "the add fused into the epilogue" },
 ];
 const AFTER = [
@@ -42,10 +42,11 @@ export function GpuPassDiagram() {
         "Every op of the pass is recorded into one Metal command buffer. An embedding dispatch " +
         "turns token ids into 576-wide rows. Each of 30 layers normalizes them and runs one " +
         "fused q, k, v projection; rope_store_kv rotates queries and keys and writes keys and " +
-        "values into the cache; attention runs as a split-K SIMD-group kernel in decode and as " +
-        "flash attention on the matrix units in prefill; the output projection adds into the " +
-        "residual in its epilogue; a second norm feeds the SwiGLU MLP, whose gate and up " +
-        "projections stream in one pass, and the down projection adds into the residual. The " +
+        "values into the cache; attention runs as a split-K SIMD-group kernel in decode and short " +
+        "chunks, and as flash attention on the matrix units from 24 rows (16 over at most 256 " +
+        "keys); the output projection adds into the residual in its epilogue; a second norm " +
+        "feeds the SwiGLU MLP, one fused matvec for gate, up and their product up to 4 rows and " +
+        "two MMA matmuls plus silu_mul above, and the down projection adds into the residual. The " +
         "last row of each sequence goes through the final norm and the LM head. The host " +
         "commits the buffer, waits for it and picks the next token from the logits."
       }

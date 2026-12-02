@@ -54,7 +54,7 @@ test("the roofline brings a regime forward and steps through it by keyboard", as
     "prefill rope_store_kv, m = 512",
   );
 
-  // A run spread above 1.15× shows each run's share.
+  // A run spread above 1.15× shows the range of the runs' shares.
   await roofline.getByRole("button", { name: /^Decode \d+$/ }).click();
   await plot.focus();
   await page.keyboard.press("End");

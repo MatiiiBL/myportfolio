@@ -43,8 +43,8 @@ type Filter = "all" | Regime;
 /** What each regime is, in one line, under the controls. */
 const NOTES: Record<Filter, string> = {
   all:
-    "Every fast kernel the forward pass dispatches, at the shapes it dispatches them with. Left " +
-    "of the ridge the roof is DRAM bandwidth; right of it, the MMA ceiling.",
+    "Every op of the forward pass that does arithmetic, at the shapes it runs with. Left of " +
+    "the ridge the roof is DRAM bandwidth; right of it, the MMA ceiling.",
   decode:
     "One token. A matvec does 0.5 to 1.9 FLOP per byte, so its roof is bandwidth. The one-row " +
     "rmsnorm and rope_store_kv dispatches are almost all fixed cost.",
@@ -53,7 +53,7 @@ const NOTES: Record<Filter, string> = {
     "with the batch. From 16 rows every projection is an MMA call with a single row of tiles.",
   prefill:
     "Prompts of 16 to 512 tokens. The matmuls, at 128 and 512 rows, sit right of the ridge, " +
-    "where the MMA ceiling is the roof; the flash attention gets there from 256 tokens.",
+    "where the MMA ceiling is the roof; the flash attention crosses the ridge from 256 tokens.",
   chunk:
     "4 to 128 new rows attending to a cache of 512 or 2,048 keys: the SIMD-group kernel up to " +
     "16 rows, the MMA flash-attention kernel above.",
@@ -134,7 +134,7 @@ function FamilyKey({ family }: { family: Family }) {
   );
 }
 
-/** The roofline of every kernel the forward pass dispatches, with a regime to bring forward. */
+/** The roofline of every op of the forward pass that does arithmetic, a regime brought forward. */
 export function Roofline({ caption }: { caption: ReactNode }) {
   const [filter, setFilter] = useState<Filter>("all");
   const selected = (p: RooflinePoint) => filter === "all" || p.regime === filter;
@@ -177,8 +177,8 @@ export function Roofline({ caption }: { caption: ReactNode }) {
       <ChartFrame
         // A new selection is a new set of tooltip stops, so the chart starts over with it.
         key={filter}
-        title="Every kernel against the M4's measured roof"
-        subtitle="log–log · cold data · median of three runs · Apple M4, 10-core GPU"
+        title="The forward pass against the M4's measured roof"
+        subtitle="log–log · cold data · median of three runs · M4 MacBook Air, 10-core GPU"
         caption={caption}
         height={(w) => (w < 480 ? 340 : 400)}
         scan="xy"
