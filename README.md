@@ -4,7 +4,7 @@ My personal site: who I am, the systems I have built, and how well they work. It
 [matiiibl.github.io/myportfolio](https://matiiibl.github.io/myportfolio/).
 
 The home page leads with a live HNSW search (the index behind vecdex) running in the browser,
-then the six flagship projects, the smaller ones, experience, toolbox and contact. Each flagship
+then the seven flagship projects, the smaller ones, experience, toolbox and contact. Each flagship
 project has a deep-dive page with an interactive explanation of its core idea and charts of its
 measured results, every number taken from the project's own repository.
 

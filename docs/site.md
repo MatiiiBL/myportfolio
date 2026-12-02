@@ -16,11 +16,11 @@ emoji.
 
 ## 2. Structure
 
-| Route              | Content                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `/`                | Hero, selected work (the six flagship projects, then memo, WattsGood, ShellC), experience, toolbox, about, contact |
-| `/projects/<slug>` | One deep-dive page per flagship project: pulse, apex, vecdex, minillm, tessera, precis                             |
-| anything else      | 404 page                                                                                                           |
+| Route              | Content                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `/`                | Hero, selected work (the seven flagship projects, then memo, WattsGood, ShellC), experience, toolbox, about, contact |
+| `/projects/<slug>` | One deep-dive page per flagship project: pulse, apex, vecdex, minillm, minillm-metal, tessera, precis                |
+| anything else      | 404 page                                                                                                             |
 
 Every route is prerendered to static HTML at build time, so deep links load with status 200 and
 search engines and link previews see the content without running JavaScript.

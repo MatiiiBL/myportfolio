@@ -1,9 +1,11 @@
+import { Link } from "react-router-dom";
 import { Figure } from "../../components/Figure";
 import { Section } from "../../components/Section";
 import { SourceLink } from "../../components/SourceLink";
 import { TableRegion } from "../../components/TableRegion";
 import { BarChart } from "../../components/charts";
 import "../../components/ProjectPage.css";
+import { projectPath } from "../../pages/meta";
 import { DecodeStep } from "./DecodeStep";
 import { ForwardPassDiagram } from "./ForwardPassDiagram";
 import { Q8Explorer } from "./Q8Explorer";
@@ -30,7 +32,8 @@ export default function Page() {
             (30 layers, 576 wide, 9 query heads sharing 3 key-value heads) from its safetensors
             checkpoint, tokenizes the prompt, runs the forward pass over a preallocated KV cache and
             samples the continuation. Its 64-token greedy generations match PyTorch&apos;s token for
-            token.
+            token. Its Metal GPU backend is a separate project,{" "}
+            <Link to={projectPath("minillm-metal")}>minillm-metal</Link>.
           </p>
           <p>
             An inference engine can be wrong and still write fluent text: pair the RoPE dimensions
@@ -273,7 +276,9 @@ export default function Page() {
           </li>
           <li>
             <strong>No committed speed results.</strong> The benchmark runs in CI on every push, but
-            its results are not in the repository, so this page quotes none.
+            its results are not in the repository, so this page quotes none.{" "}
+            <Link to={projectPath("minillm-metal")}>minillm-metal</Link>, its GPU backend, measures
+            this engine, at this commit, as its CPU baseline.
           </li>
         </ul>
         <p className="project-source">
