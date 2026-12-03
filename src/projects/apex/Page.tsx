@@ -81,6 +81,13 @@ export default function Page() {
         >
           <ReplayViewer />
         </Figure>
+        <div className="project-prose">
+          <p>
+            <a href={`${import.meta.env.BASE_URL}demos/apex-replay/`}>Watch a 3D replay</a> of a
+            simulated run in the repository&apos;s three.js viewer: chase or orbit camera, the
+            car&apos;s cone map against the true cones, and the LiDAR points.
+          </p>
+        </div>
       </Section>
 
       <Section id="results" title="Results">
