@@ -42,7 +42,7 @@
   stroke-width: 2;
 }
 
-.chart-svg .is-dimmed {
+.vla-chart-scope .chart-svg .is-dimmed {
   opacity: 0.4;
 }
 
@@ -70,6 +70,11 @@
 
 .vla-pending p {
   margin: 0;
+  color: var(--text-2);
+}
+
+.vla-status.is-done {
+  border-color: var(--border);
   color: var(--text-2);
 }
 

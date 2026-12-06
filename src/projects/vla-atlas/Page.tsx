@@ -88,7 +88,7 @@ function FactorResults({ factor }: { factor: Factor }) {
         )}
         {pooledSaidVsUnsaid && (
           <p>
-            Naming the colour against not naming it, pooled over colours:{" "}
+            Naming the color against not naming it, pooled over colors:{" "}
             {ptsText(pooledSaidVsUnsaid.deltaPts)} ({deltaCiText(pooledSaidVsUnsaid.deltaCi)}), p ={" "}
             {pText(pooledSaidVsUnsaid.p)}, uncorrected.
           </p>
@@ -123,6 +123,9 @@ function FactorResults({ factor }: { factor: Factor }) {
 export default function Page() {
   const cam = camera ? stockLevel(camera.levels) : undefined;
   const camLast = camera?.levels[camera.levels.length - 1];
+  const confirmationPending = pending.some(
+    (p) => p.id === "camera-confirmation" && p.status === "pending",
+  );
   return (
     <div className="project-page">
       <Section id="overview" title="Overview">
@@ -130,21 +133,24 @@ export default function Page() {
           <p>
             vla-atlas asks where vision-language-action (VLA) models break: robot policies that take
             a camera image and a written instruction and output arm actions. I change one thing
-            about a simulated scene at a time (the camera pose, the lighting, the colour of the
-            object, the wording of the instruction), run the same policy on the same starting
-            layouts at every level, and measure how often it succeeds. Every episode is recorded and
-            can be replayed in a browser viewer.
+            about a simulated scene at a time (the camera pose, the lighting, the color of the
+            object, whether the instruction names the color), run the same policy on the same
+            starting layouts at every level, and measure how often it succeeds. Every episode is
+            recorded and can be replayed in a browser viewer.
           </p>
           <p>
-            The policy is SmolVLA&apos;s LIBERO fine-tune (about 450M parameters) running in PyTorch
-            on an Apple M4 MacBook Air with 16 GB. The task is {task}. So far, colour, wording and
-            lighting show no effect that survives correction for multiple comparisons on 20 layouts.
+            The policy is SmolVLA, a small open VLA, in its fine-tune for LIBERO, a simulated
+            robot-manipulation benchmark (about 450M parameters), running in PyTorch on an Apple M4
+            MacBook Air with 16 GB. The task is {task}. So far, lighting, color and naming the color
+            in the instruction show no effect that survives correction for multiple comparisons on
+            20 layouts.
             {camera && cam && camLast && (
               <>
                 {" "}
                 Rotating the camera does look harmful: success falls from {pct(cam.rate)} at{" "}
-                {cam.label} to {pct(camLast.rate)} at {camLast.label}. That result is exploratory
-                and a confirmation run is pending.
+                {cam.label} to {pct(camLast.rate)} at {camLast.label}.
+                {confirmationPending &&
+                  " That result is exploratory and a confirmation run is pending."}
               </>
             )}
           </p>
@@ -157,7 +163,16 @@ export default function Page() {
       </Section>
 
       <Section id="atlas" title="The atlas, one factor at a time">
-        <FactorChart factors={factors} />
+        <div className="project-prose">
+          <p>
+            In the table under the chart, &ldquo;Wilson 95%&rdquo; is the 95% confidence interval on
+            each success rate, and &ldquo;p (Holm)&rdquo; gives the p-value against the stock scene,
+            then the same p-value after Holm&apos;s correction for testing several levels at once.
+          </p>
+        </div>
+        <div className="vla-chart-scope">
+          <FactorChart factors={factors} />
+        </div>
       </Section>
 
       <Section id="results" title="Results">
@@ -175,7 +190,9 @@ export default function Page() {
         <ul className="vla-pending">
           {pending.map((item) => (
             <li key={item.id}>
-              <span className="vla-status">{item.status === "pending" ? "Pending" : "Done"}</span>
+              <span className={`vla-status${item.status === "done" ? " is-done" : ""}`}>
+                {item.status === "pending" ? "Pending" : "Done"}
+              </span>
               <h4>{item.title}</h4>
               <p>{item.description}</p>
             </li>

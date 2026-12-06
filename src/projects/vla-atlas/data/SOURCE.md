@@ -1,8 +1,7 @@
 # Sources of the vla-atlas page data
 
 Repository: `MatiiiBL/vla-atlas` on GitHub. **The repository is private for now**, so the page
-cites file paths as plain text and has no links into it (a visitor would get a 404). Checkout
-`~/orca/workspaces/vla-atlas/scope-and-slice`, commit
+cites file paths as plain text and has no links into it (a visitor would get a 404). Commit
 `0cb46c6f681e8da84bf3398088ea730c81fc6371`.
 
 ## results.json
@@ -14,8 +13,8 @@ every result names its commit; README.md:580-583).
 | Key                            | From                                                                                                                                                   |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `factors[camera]`              | `results/camera1-5x20x2/analysis.json`; README.md:468-506; docs/findings.html:53-61                                                                    |
-| `factors[colour]`              | `results/colour2-9x20x3/analysis.json`; README.md:309-325                                                                                              |
-| `factors[colour].replication`  | `results/colour3-green-3x20x3/analysis.json`; README.md:356-365                                                                                        |
+| `factors[color]`               | `results/colour2-9x20x3/analysis.json`; README.md:309-325                                                                                              |
+| `factors[color].replication`   | `results/colour3-green-3x20x3/analysis.json`; README.md:356-365                                                                                        |
 | `factors[wording]`             | `results/colour2-9x20x3/analysis.json`; README.md:326-347                                                                                              |
 | `factors[lighting]`            | `results/lighting3-3x20x3/analysis.json`; README.md:385-427, 495-496                                                                                   |
 | `pending[camera-confirmation]` | PLAN.md:213-229 (run `camera2-7x20x2-fresh`, analysis fixed in advance, starts 2026-12-06 22:00)                                                       |

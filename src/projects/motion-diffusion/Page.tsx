@@ -40,7 +40,7 @@ export default function Page() {
           </p>
           <p>
             I chose the CMU data because it is free, needs no login and may be redistributed;
-            HumanML3D and AMASS need accounts and licences. The pipeline is built and smoke-tested.
+            HumanML3D and AMASS need accounts and licenses. The pipeline is built and smoke-tested.
             The full training run has not happened yet, so this page has no results yet; it shows
             the plan and the status instead. Source:{" "}
             <SourceLink {...SOURCE} file="README.md" line={[12, 13]} />.
@@ -48,7 +48,7 @@ export default function Page() {
         </div>
       </Section>
 
-      <Section id="status" title="Status" kicker="In progress">
+      <Section id="status" title="Status" kicker="Pending">
         <ul className="md-status" aria-label="Project status">
           {STATUS.status.map((item) => (
             <li key={item.id} className="md-status-item">
@@ -91,7 +91,7 @@ export default function Page() {
         >
           {viewerUrl ? (
             <iframe
-              className="md-viewer-slot"
+              className="md-viewer-frame"
               src={viewerUrl}
               title="motion-diffusion viewer"
               loading="lazy"
@@ -122,7 +122,7 @@ export default function Page() {
             action at 120 trials and samples the classes evenly in training. An ASF/AMC parser with
             forward kinematics gives 25 joints (fingers dropped), resampled to 20 frames per second
             and cut into 3-second windows of 60 frames with a 0.5-second stride. Each frame becomes
-            a 75-dimensional root-relative feature vector, z-normalised, and training adds
+            a 75-dimensional root-relative feature vector, z-normalized, and training adds
             left/right mirrored copies.
           </p>
         </div>

@@ -13,7 +13,7 @@ const clone = () =>
 
 describe("the vla-atlas results", () => {
   it("parses the committed file", () => {
-    expect(RESULTS.factors.map((f) => f.id)).toEqual(["camera", "colour", "wording", "lighting"]);
+    expect(RESULTS.factors.map((f) => f.id)).toEqual(["camera", "color", "wording", "lighting"]);
     expect(RESULTS.source.repoPublic).toBe(false);
   });
 

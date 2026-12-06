@@ -193,18 +193,23 @@ export const projects: Project[] = [
     kicker: "Robot learning · Python",
     tagline: "A failure atlas of a vision-language-action policy in simulation.",
     summary:
-      "I change one thing about a LIBERO scene at a time (camera, lighting, object colour, the " +
-      "wording of the instruction) and measure how often SmolVLA still completes the task, with " +
-      "paired runs and Holm-corrected tests. Colour, wording and lighting show no effect that " +
-      "survives correction on 20 layouts; rotating the camera 30° looks harmful, and a " +
-      "pre-registered confirmation run is pending.",
+      "I change one thing at a time about a scene in LIBERO, a simulated robot-manipulation " +
+      "benchmark (camera, lighting, object color, whether the instruction names the color), and " +
+      "measure how often SmolVLA, a small open vision-language-action policy, still completes " +
+      "the task. Runs are paired, and p-values are Holm-corrected for multiple comparisons. " +
+      "Lighting, color and naming the color show no effect that survives correction on 20 " +
+      "layouts; rotating the camera 30° looks harmful, and a confirmation run with its analysis " +
+      "fixed in advance is pending.",
     stats: [
-      { value: "1,280", label: "simulated episodes over four factors" },
+      { value: "20", label: "starting layouts, the same at every level of a factor" },
       {
         value: "70→38%",
         label: "success at 0° and 30° camera rotation; preliminary, confirmation pending",
       },
-      { value: "pending", label: "pre-registered camera confirmation run, 280 episodes" },
+      {
+        value: "pending",
+        label: "camera confirmation run, 280 episodes, analysis fixed in advance",
+      },
     ],
     tags: ["Python", "PyTorch", "MuJoCo", "LIBERO", "SmolVLA", "three.js"],
     repoNote: "Repository private for now",
@@ -250,8 +255,9 @@ export const featured: Featured[] = [
     slug: "apex",
     kicker: "Robotics · C++20",
     pitch:
-      "A Formula Student Driverless stack written from scratch: EKF-SLAM maps the cones on lap " +
-      "1, MPC races laps 2–10, and 33 of 33 simulated runs on unseen tracks hit no cone.",
+      "A Formula Student Driverless stack written from scratch: SLAM with an extended Kalman " +
+      "filter maps the cones on lap 1, model predictive control races laps 2–10, and 33 of 33 " +
+      "simulated runs on unseen tracks hit no cone.",
     repo: gh("MatiiiBL/apex-driverless"),
     extra: { label: "Watch a 3D replay", href: "demos/apex-replay/" },
   },
@@ -260,9 +266,9 @@ export const featured: Featured[] = [
     slug: "vla-atlas",
     kicker: "Robot learning · Python",
     pitch:
-      "Which scene changes break a vision-language-action policy: colour, wording and lighting " +
-      "show nothing that survives correction, while a 30° camera rotation drops success from " +
-      "70% to 38% (preliminary; confirmation run pending).",
+      "Which scene changes break a vision-language-action policy: lighting, color and naming " +
+      "the color show nothing that survives correction, while a 30° camera rotation drops " +
+      "success from 70% to 38% (preliminary; confirmation run pending).",
     repoNote: "Repository private for now",
   },
   {
@@ -271,7 +277,8 @@ export const featured: Featured[] = [
     kicker: "GPU kernels · Metal",
     pitch:
       "Every kernel of SmolLM2-135M's forward pass in Metal, measured against the M4's " +
-      "roofline: a 3.48× faster 512-token prefill than the CPU engine, and a tie on decode.",
+      "roofline: a 3.48× faster 512-token BF16 prefill than the CPU engine; decode is a tie in " +
+      "BF16 and a loss in Q8_0.",
     repo: gh("MatiiiBL/minillm-metal"),
   },
   {
@@ -288,7 +295,7 @@ export const featured: Featured[] = [
     kicker: "Voice agent · Python",
     pitch:
       "A local voice front end to my coding agents: Parakeet hears (150–360 ms per command), " +
-      "Kokoro speaks, a Claude Code session acts, and anything outward waits for a spoken " +
+      "Kokoro speaks, a Claude Code session acts, and anything outward waits until I say " +
       "“confirm”.",
     repoNote: "Repository private for now",
   },

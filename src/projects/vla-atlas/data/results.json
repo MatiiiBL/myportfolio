@@ -87,8 +87,8 @@
       "verdict": "Success falls as the camera moves: 70% at stock to 38% at 30 degrees; trend p = 0.007 over layouts. Trend test chosen after seeing the data; no single angle passes Holm (30 deg: 0.068). Pending confirmation on fresh seeds."
     },
     {
-      "id": "colour",
-      "name": "Target bowl colour (instruction unchanged)",
+      "id": "color",
+      "name": "Target bowl color (instruction unchanged)",
       "run": "colour2-9x20x3",
       "runCommit": "ee40259",
       "episodes": 540,
@@ -187,7 +187,7 @@
     },
     {
       "id": "wording",
-      "name": "Colour named in the instruction",
+      "name": "Color named in the instruction",
       "run": "colour2-9x20x3",
       "runCommit": "ee40259",
       "episodes": 540,
@@ -251,7 +251,7 @@
         "deltaCi": [-1.7, 12.1],
         "p": 0.2255
       },
-      "verdict": "Naming the colour did not measurably help: pooled +5 pts, p = 0.23; no per-colour difference significant."
+      "verdict": "Naming the color did not measurably help: pooled +5 pts, p = 0.23; no per-color difference significant."
     },
     {
       "id": "lighting",
