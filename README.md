@@ -3,6 +3,10 @@
 My personal site: who I am, the systems I have built, and how well they work. It is live at
 [matiiibl.github.io/myportfolio](https://matiiibl.github.io/myportfolio/).
 
+![The site's share card: name, title and profile line](public/og.png)
+
+<!-- TODO(Matías): add a real screenshot of the home page at docs/media/site.png -->
+
 The home page leads with a live HNSW search (the index behind vecdex) running in the browser,
 then the seven flagship projects, the smaller ones, experience, toolbox and contact. Each flagship
 project has a deep-dive page with an interactive explanation of its core idea and charts of its
