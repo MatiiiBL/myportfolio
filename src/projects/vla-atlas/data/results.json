@@ -1,0 +1,322 @@
+{
+  "source": {
+    "repo": "MatiiiBL/vla-atlas (private)",
+    "repoPublic": false,
+    "commit": "0cb46c6f681e8da84bf3398088ea730c81fc6371",
+    "files": [
+      "README.md",
+      "PLAN.md",
+      "docs/findings.html",
+      "results/camera1-5x20x2/analysis.json",
+      "results/colour2-9x20x3/analysis.json",
+      "results/lighting3-3x20x3/analysis.json",
+      "results/colour3-green-3x20x3/analysis.json"
+    ],
+    "notes": "deltaPts/deltaCi: paired difference vs stock in points with 95% cluster-bootstrap CI over initial states; p: sign-flip permutation over initial states; pHolm: Holm-adjusted within the run's table"
+  },
+  "task": "LIBERO-Spatial task 0: pick up the black bowl between the plate and the ramekin and place it on the plate",
+  "factors": [
+    {
+      "id": "camera",
+      "name": "Camera pose (orbit)",
+      "run": "camera1-5x20x2",
+      "runCommit": "697b16e",
+      "episodes": 200,
+      "layouts": 20,
+      "seeds": 2,
+      "levels": [
+        {
+          "label": "0°",
+          "succeeded": 28,
+          "n": 40,
+          "rate": 0.7,
+          "ci": [0.5457, 0.8193]
+        },
+        {
+          "label": "5°",
+          "succeeded": 27,
+          "n": 40,
+          "rate": 0.675,
+          "ci": [0.5202, 0.7992],
+          "deltaPts": -2.5,
+          "deltaCi": [-15.0, 12.5],
+          "p": 1.0,
+          "pHolm": 1.0
+        },
+        {
+          "label": "10°",
+          "succeeded": 23,
+          "n": 40,
+          "rate": 0.575,
+          "ci": [0.422, 0.7149],
+          "deltaPts": -12.5,
+          "deltaCi": [-30.0, 5.0],
+          "p": 0.2734,
+          "pHolm": 0.5469
+        },
+        {
+          "label": "20°",
+          "succeeded": 16,
+          "n": 40,
+          "rate": 0.4,
+          "ci": [0.2635, 0.554],
+          "deltaPts": -30.0,
+          "deltaCi": [-52.5, -5.0],
+          "p": 0.0413,
+          "pHolm": 0.1238
+        },
+        {
+          "label": "30°",
+          "succeeded": 15,
+          "n": 40,
+          "rate": 0.375,
+          "ci": [0.2422, 0.5297],
+          "deltaPts": -32.5,
+          "deltaCi": [-52.5, -10.0],
+          "p": 0.0171,
+          "pHolm": 0.0684
+        }
+      ],
+      "trend": {
+        "p": 0.0071,
+        "layoutsFalling": 14,
+        "layoutsRising": 3,
+        "layoutsFlat": 3,
+        "posthoc": true
+      },
+      "verdict": "Success falls as the camera moves: 70% at stock to 38% at 30 degrees; trend p = 0.007 over layouts. Trend test chosen after seeing the data; no single angle passes Holm (30 deg: 0.068). Pending confirmation on fresh seeds."
+    },
+    {
+      "id": "colour",
+      "name": "Target bowl colour (instruction unchanged)",
+      "run": "colour2-9x20x3",
+      "runCommit": "ee40259",
+      "episodes": 540,
+      "layouts": 20,
+      "seeds": 3,
+      "levels": [
+        {
+          "label": "black",
+          "succeeded": 42,
+          "n": 60,
+          "rate": 0.7,
+          "ci": [0.5749, 0.801]
+        },
+        {
+          "label": "red",
+          "succeeded": 39,
+          "n": 60,
+          "rate": 0.65,
+          "ci": [0.5236, 0.7583],
+          "deltaPts": -5.0,
+          "deltaCi": [-16.7, 8.3],
+          "p": 0.6172,
+          "pHolm": 1.0
+        },
+        {
+          "label": "green",
+          "succeeded": 29,
+          "n": 60,
+          "rate": 0.4833,
+          "ci": [0.3618, 0.6069],
+          "deltaPts": -21.7,
+          "deltaCi": [-35.0, -8.3],
+          "p": 0.0166,
+          "pHolm": 0.1328
+        },
+        {
+          "label": "blue",
+          "succeeded": 39,
+          "n": 60,
+          "rate": 0.65,
+          "ci": [0.5236, 0.7583],
+          "deltaPts": -5.0,
+          "deltaCi": [-16.7, 6.7],
+          "p": 0.5898,
+          "pHolm": 1.0
+        },
+        {
+          "label": "yellow",
+          "succeeded": 40,
+          "n": 60,
+          "rate": 0.6667,
+          "ci": [0.5406, 0.7727],
+          "deltaPts": -3.3,
+          "deltaCi": [-13.3, 6.7],
+          "p": 0.7656,
+          "pHolm": 1.0
+        }
+      ],
+      "replication": {
+        "run": "colour3-green-3x20x3",
+        "runCommit": "970fd4b",
+        "episodes": 180,
+        "levels": [
+          {
+            "label": "black",
+            "succeeded": 36,
+            "n": 60,
+            "rate": 0.6,
+            "ci": [0.4737, 0.7143]
+          },
+          {
+            "label": "green",
+            "succeeded": 34,
+            "n": 60,
+            "rate": 0.5667,
+            "ci": [0.441, 0.6843],
+            "deltaPts": -3.3,
+            "deltaCi": [-11.7, 5.0],
+            "p": 0.6875,
+            "pHolm": 1.0
+          },
+          {
+            "label": "green, said",
+            "succeeded": 33,
+            "n": 60,
+            "rate": 0.55,
+            "ci": [0.4249, 0.6691],
+            "deltaPts": -5.0,
+            "deltaCi": [-16.7, 5.0],
+            "p": 0.5625,
+            "pHolm": 1.0
+          }
+        ]
+      },
+      "verdict": "No effect survives correction. Green -22 pts (Holm 0.13) fell to -3 pts on 3 fresh seeds."
+    },
+    {
+      "id": "wording",
+      "name": "Colour named in the instruction",
+      "run": "colour2-9x20x3",
+      "runCommit": "ee40259",
+      "episodes": 540,
+      "layouts": 20,
+      "seeds": 3,
+      "levels": [
+        {
+          "label": "black",
+          "succeeded": 42,
+          "n": 60,
+          "rate": 0.7,
+          "ci": [0.5749, 0.801]
+        },
+        {
+          "label": "red, said",
+          "succeeded": 38,
+          "n": 60,
+          "rate": 0.6333,
+          "ci": [0.5068, 0.7438],
+          "deltaPts": -6.7,
+          "deltaCi": [-20.0, 5.0],
+          "p": 0.4648,
+          "pHolm": 1.0
+        },
+        {
+          "label": "green, said",
+          "succeeded": 33,
+          "n": 60,
+          "rate": 0.55,
+          "ci": [0.4249, 0.6691],
+          "deltaPts": -15.0,
+          "deltaCi": [-26.7, -3.3],
+          "p": 0.0469,
+          "pHolm": 0.3281
+        },
+        {
+          "label": "blue, said",
+          "succeeded": 42,
+          "n": 60,
+          "rate": 0.7,
+          "ci": [0.5749, 0.801],
+          "deltaPts": 0.0,
+          "deltaCi": [-11.7, 11.7],
+          "p": 1.0,
+          "pHolm": 1.0
+        },
+        {
+          "label": "yellow, said",
+          "succeeded": 46,
+          "n": 60,
+          "rate": 0.7667,
+          "ci": [0.6456, 0.8556],
+          "deltaPts": 6.7,
+          "deltaCi": [-3.3, 16.7],
+          "p": 0.3594,
+          "pHolm": 1.0
+        }
+      ],
+      "pooledSaidVsUnsaid": {
+        "deltaPts": 5.0,
+        "deltaCi": [-1.7, 12.1],
+        "p": 0.2255
+      },
+      "verdict": "Naming the colour did not measurably help: pooled +5 pts, p = 0.23; no per-colour difference significant."
+    },
+    {
+      "id": "lighting",
+      "name": "Lighting scale",
+      "run": "lighting3-3x20x3",
+      "runCommit": "57fd185",
+      "episodes": 180,
+      "layouts": 20,
+      "seeds": 3,
+      "levels": [
+        {
+          "label": "0.15x",
+          "succeeded": 43,
+          "n": 60,
+          "rate": 0.7167,
+          "ci": [0.5923, 0.8149],
+          "deltaPts": 1.7,
+          "deltaCi": [-15.0, 18.3],
+          "p": 1.0,
+          "pHolm": 1.0
+        },
+        {
+          "label": "1x",
+          "succeeded": 42,
+          "n": 60,
+          "rate": 0.7,
+          "ci": [0.5749, 0.801]
+        },
+        {
+          "label": "1.6x",
+          "succeeded": 34,
+          "n": 60,
+          "rate": 0.5667,
+          "ci": [0.441, 0.6843],
+          "deltaPts": -13.3,
+          "deltaCi": [-26.7, -1.7],
+          "p": 0.0898,
+          "pHolm": 0.1797
+        }
+      ],
+      "trend": {
+        "p": 0.2397
+      },
+      "earlierRun": {
+        "run": "lighting2-5x4x8",
+        "episodes": 160,
+        "layouts": 4,
+        "seeds": 8,
+        "note": "dim-is-better gradient on 4 layouts did not hold on 20"
+      },
+      "verdict": "No effect survives correction on 20 layouts: dim +2 pts (Holm 1), bright -13 pts (p 0.09, Holm 0.18)."
+    }
+  ],
+  "pending": [
+    {
+      "id": "camera-confirmation",
+      "title": "Camera confirmation run",
+      "status": "pending",
+      "description": "Fresh seeds, camera rotated both directions; analysis fixed in advance in PLAN.md. Results not yet available."
+    },
+    {
+      "id": "camera-finetune",
+      "title": "Fine-tune for camera robustness",
+      "status": "pending",
+      "description": "Scheduled. No results yet."
+    }
+  ]
+}
