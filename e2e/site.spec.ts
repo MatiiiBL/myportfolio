@@ -258,10 +258,9 @@ test("the home page features the strongest work and marks research status in wor
       research.locator(".status-badge", { hasText: p.research?.label ?? "" }),
     ).toBeVisible();
   }
-  // Private repositories are named as private, never linked.
-  await expect(
-    page.locator('a[href*="MatiiiBL/vla-atlas"], a[href*="MatiiiBL/jarvis"]'),
-  ).toHaveCount(0);
+  // The private JARVIS repository is named as private, never linked; vla-atlas is public.
+  await expect(page.locator('a[href*="MatiiiBL/jarvis"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="MatiiiBL/vla-atlas"]').first()).toBeVisible();
   await expect(page.getByText("Repository private for now").first()).toBeVisible();
 });
 

@@ -12,7 +12,8 @@ import {
   type TooltipStop,
 } from "../../components/charts";
 import { CHART_FONT_SIZE } from "../../components/charts/scales";
-import { ciText, deltaCiText, pct, pText, ptsText, stockLevel, type Factor } from "./data";
+import { SourceLink } from "../../components/SourceLink";
+import { RESULTS, ciText, deltaCiText, pct, pText, ptsText, stockLevel, type Factor } from "./data";
 import "./FactorChart.css";
 
 // The signature visualization: success rate at each level of one factor, with its Wilson 95%
@@ -72,8 +73,13 @@ export function FactorChart({ factors }: { factors: Factor[] }) {
         <>
           Each dot is the share of episodes that succeeded at that level; the bar through it is the
           Wilson 95% interval. The dashed line is the stock scene ({stock.label}, {pct(stock.rate)}
-          ), drawn hollow. {factor.verdict} Source: <code>results/{factor.run}/analysis.json</code>{" "}
-          in the private vla-atlas repository.
+          ), drawn hollow. {factor.verdict} Source:{" "}
+          <SourceLink
+            repo="https://github.com/MatiiiBL/vla-atlas"
+            commit={RESULTS.source.commit}
+            file={`results/${factor.run}/analysis.json`}
+          />
+          .
         </>
       }
       draw={({ width, height, active }) => {

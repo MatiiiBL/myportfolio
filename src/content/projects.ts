@@ -185,7 +185,7 @@ export const projects: Project[] = [
   },
   // Research projects: the home page lists them under Research, with their status. Pending
   // results read "pending", never a number. Sources: vla-atlas README.md, PLAN.md and
-  // docs/findings.html at 0cb46c6f681e8da84bf3398088ea730c81fc6371 (private repository);
+  // docs/findings.html at 0cb46c6f681e8da84bf3398088ea730c81fc6371 (github.com/MatiiiBL/vla-atlas);
   // motion-diffusion README.md at 63f1298670da92e93d25d08f0743dbcb706d0f1c.
   {
     slug: "vla-atlas",
@@ -212,7 +212,7 @@ export const projects: Project[] = [
       },
     ],
     tags: ["Python", "PyTorch", "MuJoCo", "LIBERO", "SmolVLA", "three.js"],
-    repoNote: "Repository private for now",
+    repo: gh("MatiiiBL/vla-atlas"),
     research: { state: "pending", label: "Confirmation run pending" },
     links: [],
     date: "Dec 2026",
@@ -269,7 +269,7 @@ export const featured: Featured[] = [
       "Which scene changes break a vision-language-action policy: lighting, color and naming " +
       "the color show nothing that survives correction, while a 30° camera rotation drops " +
       "success from 70% to 38% (preliminary; confirmation run pending).",
-    repoNote: "Repository private for now",
+    repo: gh("MatiiiBL/vla-atlas"),
   },
   {
     name: "minillm-metal",

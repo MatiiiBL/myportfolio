@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import raw from "./data/results.json";
 import { RESULTS, parseResults, pText, stockLevel } from "./data";
 
-// data/results.json is copied from the private vla-atlas repository (data/SOURCE.md). These
+// data/results.json is copied from the vla-atlas repository (data/SOURCE.md). These
 // checks pin the numbers the page quotes and make sure a bad edit to the file fails here.
 
 const clone = () =>
@@ -14,7 +14,7 @@ const clone = () =>
 describe("the vla-atlas results", () => {
   it("parses the committed file", () => {
     expect(RESULTS.factors.map((f) => f.id)).toEqual(["camera", "color", "wording", "lighting"]);
-    expect(RESULTS.source.repoPublic).toBe(false);
+    expect(RESULTS.source.repoPublic).toBe(true);
   });
 
   it("holds the camera numbers the brief quotes", () => {
@@ -38,7 +38,7 @@ describe("the vla-atlas results", () => {
   it("keeps pending items free of numbers", () => {
     expect(RESULTS.pending.map((p) => [p.id, p.status])).toEqual([
       ["camera-confirmation", "pending"],
-      ["camera-finetune", "pending"],
+      ["camera-finetune", "scheduled"],
     ]);
     const bad = clone();
     (bad.pending[0] as Record<string, unknown>).successRate = 0.5;

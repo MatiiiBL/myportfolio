@@ -18,7 +18,7 @@ describe("content", () => {
 
   it("never links the private repositories", () => {
     const all = JSON.stringify([projects, minorProjects, featured]);
-    expect(all).not.toMatch(/MatiiiBL\/(vla-atlas|jarvis)/i);
+    expect(all).not.toMatch(/MatiiiBL\/jarvis/i);
   });
 
   it("splits the flagship projects into research and selected work", () => {

@@ -62,6 +62,7 @@ docs/site.md      this document
   preliminary result says "preliminary" beside the number.
 - **Private repositories are named, not linked.** A project whose repository is private has no
   `repo` and a `repoNote` ("Repository private for now"); pages render no `SourceLink` to it.
+  JARVIS is the one such project today; vla-atlas is public and linked.
 - Personal data on the site is limited to what `src/content/profile.ts` holds. No phone number,
   no address, no resume file unless Matías adds one.
 

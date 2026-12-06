@@ -1,4 +1,5 @@
 import { Section } from "../../components/Section";
+import { SourceLink } from "../../components/SourceLink";
 import { TableRegion } from "../../components/TableRegion";
 import "../../components/ProjectPage.css";
 import "./FactorChart.css";
@@ -17,9 +18,11 @@ import {
 
 // The vla-atlas page body, inside ProjectLayout (docs/site.md, "Project pages"). Every number is
 // rendered from data/results.json (see data/SOURCE.md), so final results drop in by editing that
-// file. The repository is private for now: sources are cited as plain file paths, never links.
+// file. Sources link to the public repository at the commit in data/SOURCE.md.
 
 const { factors, pending, task, source } = RESULTS;
+const REPO = "https://github.com/MatiiiBL/vla-atlas";
+const STATUS_LABEL = { pending: "Pending", scheduled: "Scheduled", done: "Done" } as const;
 const camera = factors.find((f) => f.id === "camera");
 
 function LevelTable({ caption, levels }: { caption: string; levels: Level[] }) {
@@ -156,9 +159,9 @@ export default function Page() {
           </p>
         </div>
         <p className="project-source">
-          Repository private for now (<code>MatiiiBL/vla-atlas</code>, commit{" "}
-          <code>{source.commit}</code>). Sources: <code>README.md</code>, <code>PLAN.md</code>,{" "}
-          <code>docs/findings.html</code>.
+          Sources: <SourceLink repo={REPO} commit={source.commit} file="README.md" />,{" "}
+          <SourceLink repo={REPO} commit={source.commit} file="PLAN.md" />,{" "}
+          <SourceLink repo={REPO} commit={source.commit} file="docs/findings.html" />.
         </p>
       </Section>
 
@@ -191,7 +194,7 @@ export default function Page() {
           {pending.map((item) => (
             <li key={item.id}>
               <span className={`vla-status${item.status === "done" ? " is-done" : ""}`}>
-                {item.status === "pending" ? "Pending" : "Done"}
+                {STATUS_LABEL[item.status]}
               </span>
               <h4>{item.title}</h4>
               <p>{item.description}</p>

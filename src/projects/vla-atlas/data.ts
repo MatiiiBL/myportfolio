@@ -47,7 +47,7 @@ export interface Factor {
 export interface PendingItem {
   id: string;
   title: string;
-  status: "pending" | "done";
+  status: "pending" | "scheduled" | "done";
   description: string;
 }
 
@@ -214,8 +214,8 @@ function factor(v: unknown, path: string): Factor {
 function pendingItem(v: unknown, path: string): PendingItem {
   const o = obj(v, path);
   const status = o.status;
-  if (status !== "pending" && status !== "done")
-    fail(`${path}.status`, 'must be "pending" or "done"');
+  if (status !== "pending" && status !== "scheduled" && status !== "done")
+    fail(`${path}.status`, 'must be "pending", "scheduled" or "done"');
   // A pending item carries words only: its numbers go into `factors` once they exist.
   for (const [key, value] of Object.entries(o))
     if (typeof value === "number") fail(`${path}.${key}`, "must not be a number on a pending item");

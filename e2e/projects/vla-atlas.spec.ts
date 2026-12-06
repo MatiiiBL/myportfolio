@@ -27,11 +27,11 @@ test("pending results read as pending, in words", async ({ page }) => {
   await expect(page.getByText(/pending/i).first()).toBeVisible();
 });
 
-test("the private repository is named, never linked", async ({ page }) => {
+test("links the public repository and marks the fine-tune as scheduled", async ({ page }) => {
   await open(page);
-  await expect(page.locator('a[href*="MatiiiBL/vla-atlas"]')).toHaveCount(0);
-  await expect(page.getByText("Repository private for now").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Source on GitHub ↗" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Source on GitHub ↗" })).toHaveCount(1);
+  await expect(page.locator('a[href*="MatiiiBL/vla-atlas"]').first()).toBeVisible();
+  await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
 });
 
 test("nothing scrolls sideways on a 412 px phone", async ({ page }) => {

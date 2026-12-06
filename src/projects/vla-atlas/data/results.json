@@ -1,7 +1,7 @@
 {
   "source": {
-    "repo": "MatiiiBL/vla-atlas (private)",
-    "repoPublic": false,
+    "repo": "MatiiiBL/vla-atlas",
+    "repoPublic": true,
     "commit": "0cb46c6f681e8da84bf3398088ea730c81fc6371",
     "files": [
       "README.md",
@@ -315,8 +315,8 @@
     {
       "id": "camera-finetune",
       "title": "Fine-tune for camera robustness",
-      "status": "pending",
-      "description": "Scheduled. No results yet."
+      "status": "scheduled",
+      "description": "Scheduled. Continue fine-tuning SmolVLA's action expert (about 100M parameters) on LIBERO-Spatial's 500 demos re-rendered with the camera orbited by up to ±35°, then evaluate stock against fine-tuned with the unchanged sweep on unused layouts and seeds. Training the night of Mon Dec 7, evaluation the night of Tue Dec 8; it fits in about 7.5 GB of the Mac's 16 GB. Design and analysis fixed in advance. No results yet."
     }
   ]
 }
