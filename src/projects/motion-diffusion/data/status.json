@@ -1,0 +1,28 @@
+{
+  "source": {
+    "repo": "https://github.com/MatiiiBL/motion-diffusion",
+    "commit": "63f1298670da92e93d25d08f0743dbcb706d0f1c"
+  },
+  "status": [
+    {
+      "id": "pipeline",
+      "title": "Pipeline built and smoke-tested",
+      "status": "done",
+      "description": "Parse CMU ASF/AMC mocap, train a 3.4M-parameter transformer denoiser, sample with classifier-free guidance, evaluate, export to a three.js viewer. 11 unit tests. Smoke run only so far."
+    },
+    {
+      "id": "training",
+      "title": "Full overnight training run",
+      "status": "pending",
+      "date": "2026-12-09",
+      "description": "Scheduled Wed 2026-12-09 22:00, stopping by Thu 2026-12-10 07:30 (launchd job). README estimates about 4.5 h for 150k steps plus first data download on an M4."
+    },
+    {
+      "id": "evaluation",
+      "title": "Held-out evaluation (FID-like, diversity, foot skating, jitter, bone-length std) and ablations",
+      "status": "pending",
+      "description": "Results table in the README is empty until the training run finishes; FID here uses hand-crafted descriptors and is not comparable to published FIDs."
+    }
+  ],
+  "viewer": { "status": "pending" }
+}
