@@ -10,7 +10,8 @@ My personal site: who I am, the systems I have built, and how well they work. It
 <!-- TODO(Matías): add a real screenshot of the home page at docs/media/site.png -->
 
 The home page leads with a live HNSW search (the index behind vecdex) running in the browser,
-then the seven flagship projects, the smaller ones, experience, toolbox and contact. Each flagship
+then a featured block with the strongest work in one line each, the research projects with
+their status, the other flagship projects, the smaller ones, experience, toolbox and contact. Each flagship
 project has a deep-dive page with an interactive explanation of its core idea and charts of its
 measured results, every number taken from the project's own repository.
 
@@ -23,19 +24,22 @@ Stack: React 19, React Router 7, TypeScript, Vite; d3-scale and d3-shape for the
 
 ## The projects
 
-The seven flagship projects, each with a deep-dive page (taglines from `src/content/projects.ts`):
+The flagship projects, each with a deep-dive page (taglines from `src/content/projects.ts`). The
+last two are research in progress; their pages mark pending results as pending:
 
-| Project       | What it is                                                                     | Deep dive                                                                                  | Code                                                                              |
-| ------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Pulse         | A RISC-V SoC with an INT8 systolic-array NPU.                                  | [/projects/pulse/](https://matiiibl.github.io/myportfolio/projects/pulse/)                 | [MatiiiBL/riscv-npu-soc](https://github.com/MatiiiBL/riscv-npu-soc)               |
-| Apex          | An autonomous Formula Student Driverless stack, and the simulator it races in. | [/projects/apex/](https://matiiibl.github.io/myportfolio/projects/apex/)                   | [MatiiiBL/apex-driverless](https://github.com/MatiiiBL/apex-driverless)           |
-| vecdex        | Approximate nearest-neighbor search on HNSW graphs.                            | [/projects/vecdex/](https://matiiibl.github.io/myportfolio/projects/vecdex/)               | [MatiiiBL/HNSW_vector_search](https://github.com/MatiiiBL/HNSW_vector_search)     |
-| minillm       | A Llama-architecture inference engine, from scratch.                           | [/projects/minillm/](https://matiiibl.github.io/myportfolio/projects/minillm/)             | [MatiiiBL/LLM-inference-engine](https://github.com/MatiiiBL/LLM-inference-engine) |
-| minillm-metal | A Metal GPU backend for minillm, with a roofline analysis.                     | [/projects/minillm-metal/](https://matiiibl.github.io/myportfolio/projects/minillm-metal/) | [MatiiiBL/minillm-metal](https://github.com/MatiiiBL/minillm-metal)               |
-| Tessera       | A tensor compiler for Apple silicon.                                           | [/projects/tessera/](https://matiiibl.github.io/myportfolio/projects/tessera/)             | [MatiiiBL/tessera](https://github.com/MatiiiBL/tessera)                           |
-| Précis        | Parallel LLM agents that read and verify research papers.                      | [/projects/precis/](https://matiiibl.github.io/myportfolio/projects/precis/)               | [MatiiiBL/precis](https://github.com/MatiiiBL/precis)                             |
+| Project          | What it is                                                                     | Deep dive                                                                                        | Code                                                                              |
+| ---------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Pulse            | A RISC-V SoC with an INT8 systolic-array NPU.                                  | [/projects/pulse/](https://matiiibl.github.io/myportfolio/projects/pulse/)                       | [MatiiiBL/riscv-npu-soc](https://github.com/MatiiiBL/riscv-npu-soc)               |
+| Apex             | An autonomous Formula Student Driverless stack, and the simulator it races in. | [/projects/apex/](https://matiiibl.github.io/myportfolio/projects/apex/)                         | [MatiiiBL/apex-driverless](https://github.com/MatiiiBL/apex-driverless)           |
+| vecdex           | Approximate nearest-neighbor search on HNSW graphs.                            | [/projects/vecdex/](https://matiiibl.github.io/myportfolio/projects/vecdex/)                     | [MatiiiBL/HNSW_vector_search](https://github.com/MatiiiBL/HNSW_vector_search)     |
+| minillm          | A Llama-architecture inference engine, from scratch.                           | [/projects/minillm/](https://matiiibl.github.io/myportfolio/projects/minillm/)                   | [MatiiiBL/LLM-inference-engine](https://github.com/MatiiiBL/LLM-inference-engine) |
+| minillm-metal    | A Metal GPU backend for minillm, with a roofline analysis.                     | [/projects/minillm-metal/](https://matiiibl.github.io/myportfolio/projects/minillm-metal/)       | [MatiiiBL/minillm-metal](https://github.com/MatiiiBL/minillm-metal)               |
+| Tessera          | A tensor compiler for Apple silicon.                                           | [/projects/tessera/](https://matiiibl.github.io/myportfolio/projects/tessera/)                   | [MatiiiBL/tessera](https://github.com/MatiiiBL/tessera)                           |
+| Précis           | Parallel LLM agents that read and verify research papers.                      | [/projects/precis/](https://matiiibl.github.io/myportfolio/projects/precis/)                     | [MatiiiBL/precis](https://github.com/MatiiiBL/precis)                             |
+| vla-atlas        | A failure atlas of a vision-language-action policy in simulation.              | [/projects/vla-atlas/](https://matiiibl.github.io/myportfolio/projects/vla-atlas/)               | Repository private for now                                                        |
+| motion-diffusion | A diffusion model that generates human motion from an action label.            | [/projects/motion-diffusion/](https://matiiibl.github.io/myportfolio/projects/motion-diffusion/) | [MatiiiBL/motion-diffusion](https://github.com/MatiiiBL/motion-diffusion)         |
 
-The home page also lists smaller projects (memo, WattsGood, ShellC). Each deep dive's page, visualizations and data live in `src/projects/<slug>/`.
+The home page also features JARVIS (a voice front end to my coding agents; no page yet, repository private) and lists smaller projects (memo, WattsGood, ShellC). Each deep dive's page, visualizations and data live in `src/projects/<slug>/`.
 
 ## Run it
 

@@ -16,11 +16,11 @@ emoji.
 
 ## 2. Structure
 
-| Route              | Content                                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `/`                | Hero, selected work (the seven flagship projects, then memo, WattsGood, ShellC), experience, toolbox, about, contact |
-| `/projects/<slug>` | One deep-dive page per flagship project: pulse, apex, vecdex, minillm, minillm-metal, tessera, precis                |
-| anything else      | 404 page                                                                                                             |
+| Route              | Content                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                | Hero, featured (Apex, vla-atlas, minillm-metal, minillm, JARVIS: one line each), research (with status), selected work, experience, toolbox, about, contact  |
+| `/projects/<slug>` | One deep-dive page per flagship project: pulse, apex, vecdex, minillm, minillm-metal, tessera, precis, and the research projects vla-atlas, motion-diffusion |
+| anything else      | 404 page                                                                                                                                                     |
 
 Every route is prerendered to static HTML at build time, so deep links load with status 200 and
 search engines and link previews see the content without running JavaScript.
@@ -57,6 +57,11 @@ docs/site.md      this document
 - Prose: short sentences, active voice, the first person for Matías's own work ("I built...") and
   plain technical words. Explain each acronym on first use. No marketing adjectives ("blazing",
   "cutting-edge", "seamless"), no exclamation marks, no emoji.
+- **Pending is a word, not a number.** A research project (`research` in `projects.ts`) shows
+  its status as a text badge. A result that has not been measured yet reads "pending"; a
+  preliminary result says "preliminary" beside the number.
+- **Private repositories are named, not linked.** A project whose repository is private has no
+  `repo` and a `repoNote` ("Repository private for now"); pages render no `SourceLink` to it.
 - Personal data on the site is limited to what `src/content/profile.ts` holds. No phone number,
   no address, no resume file unless Matías adds one.
 
