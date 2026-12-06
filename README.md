@@ -1,5 +1,7 @@
 # matiiibl.github.io/myportfolio
 
+**Matías Blanco, Computer Engineering at Columbia. I build fast, verified systems from scratch.**
+
 My personal site: who I am, the systems I have built, and how well they work. It is live at
 [matiiibl.github.io/myportfolio](https://matiiibl.github.io/myportfolio/).
 
@@ -16,6 +18,22 @@ It is a React 19 and TypeScript app built with Vite. Every page is prerendered t
 build time, so it loads fast, reads without JavaScript and links straight to any page; the
 browser then hydrates it for the interactive parts. There are no analytics, cookies or
 third-party requests, and the fonts are self-hosted.
+
+## The projects
+
+The seven flagship projects, each with a deep-dive page (taglines from `src/content/projects.ts`):
+
+| Project | What it is | Deep dive | Code |
+| --- | --- | --- | --- |
+| Pulse | A RISC-V SoC with an INT8 systolic-array NPU. | [/projects/pulse/](https://matiiibl.github.io/myportfolio/projects/pulse/) | [MatiiiBL/riscv-npu-soc](https://github.com/MatiiiBL/riscv-npu-soc) |
+| Apex | An autonomous Formula Student Driverless stack, and the simulator it races in. | [/projects/apex/](https://matiiibl.github.io/myportfolio/projects/apex/) | [MatiiiBL/apex-driverless](https://github.com/MatiiiBL/apex-driverless) |
+| vecdex | Approximate nearest-neighbor search on HNSW graphs. | [/projects/vecdex/](https://matiiibl.github.io/myportfolio/projects/vecdex/) | [MatiiiBL/HNSW_vector_search](https://github.com/MatiiiBL/HNSW_vector_search) |
+| minillm | A Llama-architecture inference engine, from scratch. | [/projects/minillm/](https://matiiibl.github.io/myportfolio/projects/minillm/) | [MatiiiBL/LLM-inference-engine](https://github.com/MatiiiBL/LLM-inference-engine) |
+| minillm-metal | A Metal GPU backend for minillm, with a roofline analysis. | [/projects/minillm-metal/](https://matiiibl.github.io/myportfolio/projects/minillm-metal/) | [MatiiiBL/minillm-metal](https://github.com/MatiiiBL/minillm-metal) |
+| Tessera | A tensor compiler for Apple silicon. | [/projects/tessera/](https://matiiibl.github.io/myportfolio/projects/tessera/) | [MatiiiBL/tessera](https://github.com/MatiiiBL/tessera) |
+| Précis | Parallel LLM agents that read and verify research papers. | [/projects/precis/](https://matiiibl.github.io/myportfolio/projects/precis/) | [MatiiiBL/precis](https://github.com/MatiiiBL/precis) |
+
+The home page also lists smaller projects (memo, WattsGood, ShellC). Each deep dive's page, visualizations and data live in `src/projects/<slug>/`.
 
 ## Run it
 
