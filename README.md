@@ -19,6 +19,8 @@ build time, so it loads fast, reads without JavaScript and links straight to any
 browser then hydrates it for the interactive parts. There are no analytics, cookies or
 third-party requests, and the fonts are self-hosted.
 
+Stack: React 19, React Router 7, TypeScript, Vite; d3-scale and d3-shape for the charts; Vitest and Testing Library for unit tests; Playwright with axe-core for end-to-end and accessibility tests; ESLint and Prettier. Deployed to GitHub Pages by GitHub Actions (see [Deploy](#deploy)).
+
 ## The projects
 
 The seven flagship projects, each with a deep-dive page (taglines from `src/content/projects.ts`):
@@ -37,7 +39,7 @@ The home page also lists smaller projects (memo, WattsGood, ShellC). Each deep d
 
 ## Run it
 
-You need Node 24 and npm.
+You need Node 24 (the version CI uses) and npm. `npm ci` installs exactly what `package-lock.json` pins, as CI does; commit the lockfile with any dependency change, or CI's `npm ci` fails.
 
 ```sh
 npm ci
