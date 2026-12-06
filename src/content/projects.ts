@@ -1,4 +1,4 @@
-import type { MinorProject, Project } from "./types";
+import type { Featured, MinorProject, Project } from "./types";
 
 const gh = (repo: string) => `https://github.com/${repo}`;
 
@@ -182,6 +182,115 @@ export const projects: Project[] = [
       { label: "Evaluation", href: `${gh("MatiiiBL/precis")}/blob/main/docs/evaluation.md` },
     ],
     date: "Nov 2026",
+  },
+  // Research projects: the home page lists them under Research, with their status. Pending
+  // results read "pending", never a number. Sources: vla-atlas README.md, PLAN.md and
+  // docs/findings.html at 0cb46c6f681e8da84bf3398088ea730c81fc6371 (private repository);
+  // motion-diffusion README.md at 63f1298670da92e93d25d08f0743dbcb706d0f1c.
+  {
+    slug: "vla-atlas",
+    name: "vla-atlas",
+    kicker: "Robot learning · Python",
+    tagline: "A failure atlas of a vision-language-action policy in simulation.",
+    summary:
+      "I change one thing about a LIBERO scene at a time (camera, lighting, object colour, the " +
+      "wording of the instruction) and measure how often SmolVLA still completes the task, with " +
+      "paired runs and Holm-corrected tests. Colour, wording and lighting show no effect that " +
+      "survives correction on 20 layouts; rotating the camera 30° looks harmful, and a " +
+      "pre-registered confirmation run is pending.",
+    stats: [
+      { value: "1,280", label: "simulated episodes over four factors" },
+      {
+        value: "70→38%",
+        label: "success at 0° and 30° camera rotation; preliminary, confirmation pending",
+      },
+      { value: "pending", label: "pre-registered camera confirmation run, 280 episodes" },
+    ],
+    tags: ["Python", "PyTorch", "MuJoCo", "LIBERO", "SmolVLA", "three.js"],
+    repoNote: "Repository private for now",
+    research: { state: "pending", label: "Confirmation run pending" },
+    links: [],
+    date: "Dec 2026",
+  },
+  {
+    slug: "motion-diffusion",
+    name: "motion-diffusion",
+    kicker: "Generative models · Python",
+    tagline: "A diffusion model that generates human motion from an action label.",
+    summary:
+      "A compact action-conditioned motion diffusion model in the spirit of MDM: a " +
+      "3.4M-parameter transformer denoiser trained on CMU motion capture, running end to end on " +
+      "a MacBook. The pipeline is built and smoke-tested; the full training run has not " +
+      "happened yet, so there are no results.",
+    stats: [
+      { value: "3.4M", label: "parameters in the transformer denoiser" },
+      { value: "7", label: "actions, from walk and run to box and sit/stand" },
+      { value: "pending", label: "results: the full training run is scheduled for Dec 9" },
+    ],
+    tags: ["Python", "PyTorch", "Diffusion", "CMU MoCap", "three.js"],
+    repo: gh("MatiiiBL/motion-diffusion"),
+    research: { state: "pending", label: "Training scheduled Dec 9" },
+    links: [],
+    date: "Dec 2026",
+  },
+];
+
+/** Projects with a research status, in the order the Research section lists them. */
+export const researchProjects: Project[] = projects.filter((p) => p.research);
+
+/** The rest of the flagship projects, for Selected work. */
+export const workProjects: Project[] = projects.filter((p) => !p.research);
+
+// The home page's Featured block: the strongest work, one sourced line each. Apex, minillm and
+// minillm-metal restate their entries above; JARVIS has no page and a private repository
+// (jarvis README.md:3-6, 32-33; docs/ARCHITECTURE.md:946-947).
+export const featured: Featured[] = [
+  {
+    name: "Apex",
+    slug: "apex",
+    kicker: "Robotics · C++20",
+    pitch:
+      "A Formula Student Driverless stack written from scratch: EKF-SLAM maps the cones on lap " +
+      "1, MPC races laps 2–10, and 33 of 33 simulated runs on unseen tracks hit no cone.",
+    repo: gh("MatiiiBL/apex-driverless"),
+    extra: { label: "Watch a 3D replay", href: "demos/apex-replay/" },
+  },
+  {
+    name: "vla-atlas",
+    slug: "vla-atlas",
+    kicker: "Robot learning · Python",
+    pitch:
+      "Which scene changes break a vision-language-action policy: colour, wording and lighting " +
+      "show nothing that survives correction, while a 30° camera rotation drops success from " +
+      "70% to 38% (preliminary; confirmation run pending).",
+    repoNote: "Repository private for now",
+  },
+  {
+    name: "minillm-metal",
+    slug: "minillm-metal",
+    kicker: "GPU kernels · Metal",
+    pitch:
+      "Every kernel of SmolLM2-135M's forward pass in Metal, measured against the M4's " +
+      "roofline: a 3.48× faster 512-token prefill than the CPU engine, and a tie on decode.",
+    repo: gh("MatiiiBL/minillm-metal"),
+  },
+  {
+    name: "minillm",
+    slug: "minillm",
+    kicker: "LLM inference · C++20",
+    pitch:
+      "A Llama-architecture inference engine in C++20, from scratch, that matches PyTorch's " +
+      "greedy tokens exactly on SmolLM2-135M.",
+    repo: gh("MatiiiBL/LLM-inference-engine"),
+  },
+  {
+    name: "JARVIS",
+    kicker: "Voice agent · Python",
+    pitch:
+      "A local voice front end to my coding agents: Parakeet hears (150–360 ms per command), " +
+      "Kokoro speaks, a Claude Code session acts, and anything outward waits for a spoken " +
+      "“confirm”.",
+    repoNote: "Repository private for now",
   },
 ];
 

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { MinorProject, Project } from "../../content/types";
+import type { Featured, MinorProject, Project } from "../../content/types";
 import { Chip } from "../../components/Chip";
 import { Stat } from "../../components/Stat";
 import { projectPath } from "../meta";
@@ -10,6 +10,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="work-card" aria-labelledby={titleId}>
       <p className="work-kicker">{project.kicker}</p>
+      {project.research && <StatusBadge {...project.research} />}
       <h3 id={titleId} className="work-name">
         <Link to={projectPath(project.slug)} className="work-link">
           {project.name}
@@ -33,9 +34,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <span className="work-more" aria-hidden="true">
           Deep dive →
         </span>
-        <a className="work-source" href={project.repo}>
-          Source<span className="visually-hidden"> of {project.name} on GitHub</span> ↗
-        </a>
+        <RepoLink name={project.name} repo={project.repo} note={project.repoNote} />
       </p>
     </article>
   );
@@ -63,5 +62,56 @@ export function MinorCard({ project }: { project: MinorProject }) {
         ))}
       </ul>
     </article>
+  );
+}
+
+/** The source link, or a plain note when the repository is private (no link visitors cannot open). */
+function RepoLink({ name, repo, note }: { name: string; repo?: string; note?: string }) {
+  if (!repo) return <span className="work-private">{note ?? "Repository private"}</span>;
+  return (
+    <a className="work-source" href={repo}>
+      Source<span className="visually-hidden"> of {name} on GitHub</span> ↗
+    </a>
+  );
+}
+
+/** A research project's status, as text: the color only repeats what the words say. */
+export function StatusBadge({ state, label }: NonNullable<Project["research"]>) {
+  return (
+    <p className={`status-badge is-${state}`}>
+      <span className="visually-hidden">Status: </span>
+      {label}
+    </p>
+  );
+}
+
+/** A Featured card: one line. The name links to the deep dive when there is one. */
+export function FeaturedCard({ item }: { item: Featured }) {
+  const extraHref =
+    item.extra && !/^https?:/.test(item.extra.href)
+      ? import.meta.env.BASE_URL + item.extra.href
+      : item.extra?.href;
+  return (
+    <li className="featured-card">
+      <p className="work-kicker">{item.kicker}</p>
+      <h3 className="featured-name">
+        {item.slug ? (
+          <Link to={projectPath(item.slug)} className="work-link">
+            {item.name}
+          </Link>
+        ) : (
+          item.name
+        )}
+      </h3>
+      <p className="featured-pitch">{item.pitch}</p>
+      <p className="featured-actions">
+        {item.extra && (
+          <a className="work-source" href={extraHref}>
+            {item.extra.label} →
+          </a>
+        )}
+        <RepoLink name={item.name} repo={item.repo} note={item.repoNote} />
+      </p>
+    </li>
   );
 }

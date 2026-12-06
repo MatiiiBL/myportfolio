@@ -237,6 +237,34 @@ test("following links updates the title, the scroll position and the focus", asy
   await expect(page).toHaveTitle(new RegExp(`^${profile.name}`));
 });
 
+test("the home page features the strongest work and marks research status in words", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const featuredSection = page.locator("#featured");
+  for (const name of ["Apex", "vla-atlas", "minillm-metal", "minillm", "JARVIS"]) {
+    await expect(
+      featuredSection.getByRole("heading", { level: 3, name, exact: true }),
+    ).toBeVisible();
+  }
+  await expect(featuredSection.getByRole("link", { name: /3D replay/ })).toHaveAttribute(
+    "href",
+    /demos\/apex-replay\/$/,
+  );
+  const research = page.locator("#research");
+  for (const p of projects.filter((p) => p.research)) {
+    await expect(research.getByRole("link", { name: p.name, exact: true })).toBeVisible();
+    await expect(
+      research.locator(".status-badge", { hasText: p.research?.label ?? "" }),
+    ).toBeVisible();
+  }
+  // Private repositories are named as private, never linked.
+  await expect(
+    page.locator('a[href*="MatiiiBL/vla-atlas"], a[href*="MatiiiBL/jarvis"]'),
+  ).toHaveCount(0);
+  await expect(page.getByText("Repository private for now").first()).toBeVisible();
+});
+
 test("the HNSW search follows the query and says how much work it saved", async ({ page }) => {
   await page.goto("./");
   const demo = page.getByRole("group", { name: /HNSW search demo/ });

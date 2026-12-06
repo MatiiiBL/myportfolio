@@ -40,7 +40,7 @@ const home: RouteMeta = {
   description:
     `${profile.name}, Computer Engineering at Columbia. I build fast, verified systems from ` +
     "scratch: a RISC-V SoC, a driverless racing stack, a tensor compiler, vector search and " +
-    "LLM inference.",
+    "LLM inference, and research on where robot policies fail.",
   path: "/",
   type: "website",
 };

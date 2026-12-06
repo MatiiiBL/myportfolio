@@ -11,4 +11,6 @@ export const projectPages: Record<string, LazyExoticComponent<ComponentType>> = 
   "minillm-metal": lazy(() => import("./minillm-metal/Page")),
   tessera: lazy(() => import("./tessera/Page")),
   precis: lazy(() => import("./precis/Page")),
+  "vla-atlas": lazy(() => import("./vla-atlas/Page")),
+  "motion-diffusion": lazy(() => import("./motion-diffusion/Page")),
 };

@@ -75,6 +75,103 @@
   background: var(--surface-2);
 }
 
+/* Featured: the strongest work, one line each */
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.featured-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  background: var(--surface);
+  transition: border-color 150ms var(--ease-out);
+}
+
+.featured-card:hover {
+  border-color: var(--text-3);
+}
+
+.featured-card:focus-within {
+  border-color: var(--focus);
+}
+
+.featured-name {
+  margin-top: var(--space-1);
+  font-size: var(--step-2);
+  letter-spacing: -0.01em;
+}
+
+.featured-pitch {
+  margin-top: var(--space-2);
+  font-size: 0.9375rem;
+}
+
+.featured-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.featured-actions .work-source {
+  padding-left: 0;
+}
+
+.work-private {
+  padding: var(--space-2) 0;
+  color: var(--text-3);
+}
+
+/* A research project's status: the text carries the meaning, the dot only repeats it. */
+.status-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.status-badge::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.status-badge.is-pending::before {
+  border: 1px solid var(--accent);
+  background: transparent;
+}
+
+.status-badge.is-in-progress::before {
+  background: var(--accent);
+}
+
+.status-badge.is-done::before {
+  background: var(--series-3);
+}
+
 /* Selected work */
 .work-grid {
   display: grid;

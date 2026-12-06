@@ -1,10 +1,10 @@
 import { Chip } from "../components/Chip";
 import { Section } from "../components/Section";
 import { experience, focus, profile, toolbox } from "../content/profile";
-import { minorProjects, projects } from "../content/projects";
+import { featured, minorProjects, researchProjects, workProjects } from "../content/projects";
 import { HnswSearch } from "./home/HnswSearch";
 import { Intro } from "./home/intro/Intro";
-import { MinorCard, ProjectCard } from "./home/ProjectCard";
+import { FeaturedCard, MinorCard, ProjectCard } from "./home/ProjectCard";
 import "./Home.css";
 
 export default function Home() {
@@ -14,9 +14,25 @@ export default function Home() {
         <Hero />
       </Intro>
       <div className="container">
+        <Section id="featured" title="Featured">
+          <ul className="featured-grid">
+            {featured.map((item) => (
+              <FeaturedCard key={item.name} item={item} />
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="research" title="Research">
+          <div className="work-grid">
+            {researchProjects.map((p) => (
+              <ProjectCard key={p.slug} project={p} />
+            ))}
+          </div>
+        </Section>
+
         <Section id="work" title="Selected work">
           <div className="work-grid">
-            {projects.map((p) => (
+            {workProjects.map((p) => (
               <ProjectCard key={p.slug} project={p} />
             ))}
           </div>
