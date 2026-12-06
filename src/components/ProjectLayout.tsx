@@ -23,7 +23,10 @@ export function ProjectLayout({ project, children }: ProjectLayoutProps) {
   return (
     <article className="project-layout container">
       <header className="project-header">
-        <Link to={{ pathname: "/", hash: "#work" }} className="project-back">
+        <Link
+          to={{ pathname: "/", hash: project.research ? "#research" : "#work" }}
+          className="project-back"
+        >
           ← All work
         </Link>
         <p className="project-kicker">
@@ -33,7 +36,11 @@ export function ProjectLayout({ project, children }: ProjectLayoutProps) {
         <h1 className="project-name">{project.name}</h1>
         <p className="project-tagline">{project.tagline}</p>
         <p className="project-links">
-          <a href={project.repo}>Source on GitHub ↗</a>
+          {project.repo ? (
+            <a href={project.repo}>Source on GitHub ↗</a>
+          ) : (
+            <span className="project-private">{project.repoNote ?? "Repository private"}</span>
+          )}
           {project.links.map((link) => (
             <a key={link.href} href={link.href}>
               {link.label} ↗

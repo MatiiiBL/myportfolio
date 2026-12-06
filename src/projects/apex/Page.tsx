@@ -11,7 +11,7 @@ import { ReplayViewer } from "./ReplayViewer";
 import "../../components/ProjectPage.css";
 
 const project = projectBySlug("apex");
-if (!project) throw new Error("src/content/projects.ts has no apex project");
+if (!project?.repo) throw new Error("src/content/projects.ts has no public apex repository");
 /** The repository at the commit every number on this page comes from (data/SOURCE.md). */
 const SOURCE = { repo: project.repo, commit: "442528b6452fcca24b986a463a1169e893cb3ee9" };
 

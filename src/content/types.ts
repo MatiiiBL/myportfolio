@@ -28,11 +28,42 @@ export interface Project {
   stats: [Stat, Stat, Stat];
   /** Languages and tools, the most defining first (at most six). */
   tags: string[];
-  repo: string;
+  /**
+   * The public repository. Omitted when the repository is private: the site then says so
+   * (`repoNote`) instead of linking a page visitors cannot open.
+   */
+  repo?: string;
+  /** Shown in place of the source link when there is no public repository. */
+  repoNote?: string;
+  /** Set for research projects: listed in the home page's Research section, with a status. */
+  research?: ResearchStatus;
   /** Extra links: docs, results, write-ups. */
   links: Link[];
   /** When it was built, e.g. "Nov 2026". */
   date: string;
+}
+
+/** Where a research project stands. The badge shows `label` as text, never color alone. */
+export interface ResearchStatus {
+  state: "pending" | "in-progress" | "done";
+  /** The badge text: "Confirmation run pending". */
+  label: string;
+}
+
+/** A card in the home page's Featured block: the strongest work, one line each. */
+export interface Featured {
+  name: string;
+  /** The deep-dive page, when there is one. */
+  slug?: string;
+  kicker: string;
+  /** One sentence; every number in it is sourced (see projects.ts). */
+  pitch: string;
+  /** Public repository, if any. */
+  repo?: string;
+  /** Shown instead of a source link when the repository is private. */
+  repoNote?: string;
+  /** One extra link, such as a live demo. `href` may be site-relative ("demos/..."). */
+  extra?: Link;
 }
 
 /** Smaller work shown as cards on the home page, without a deep-dive page. */

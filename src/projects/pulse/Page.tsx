@@ -11,7 +11,7 @@ import { SystolicStepper } from "./SystolicStepper";
 import "../../components/ProjectPage.css";
 
 const project = projectBySlug("pulse");
-if (!project) throw new Error("src/content/projects.ts has no pulse project");
+if (!project?.repo) throw new Error("src/content/projects.ts has no public pulse repository");
 /** The repository at the commit every number on this page comes from (data/SOURCE.md). */
 const SOURCE = { repo: project.repo, commit: "5bc8ccf604e92bab164cab90bbf0d6a9dfc36106" };
 

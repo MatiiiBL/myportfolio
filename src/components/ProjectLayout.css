@@ -63,6 +63,10 @@
   text-underline-offset: 3px;
 }
 
+.project-private {
+  color: var(--text-3);
+}
+
 .project-links a:hover {
   color: var(--text);
 }
