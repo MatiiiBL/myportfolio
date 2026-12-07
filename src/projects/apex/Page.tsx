@@ -19,6 +19,9 @@ const SOURCE = { repo: project.repo, commit: "2ef8c682f98b0a800d959c146f940d89d7
 const REPLAY_SOURCE = { repo: project.repo, commit: "442528b6452fcca24b986a463a1169e893cb3ee9" };
 
 const micro = (us: number) => (us >= 1000 ? `${us / 1000} ms` : `${us} µs`);
+/** How many times faster than OSQP the MPC's QP solver is, warm-started, over the horizons. */
+const speedups = results.mpcQp.map((q) => q.osqpUs / q.oursUs);
+const mpcSpeedup = { min: Math.min(...speedups), max: Math.max(...speedups) };
 /** A signed difference with a true minus sign, e.g. "−13.03 s" or "+16.61 s". */
 const signed = (v: number, digits: number, unit: string) =>
   `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(digits)}${unit}`;
@@ -82,8 +85,11 @@ export default function Page() {
               the slider (its arrow keys move 1 s, Page Up and Page Down 10 s), or pick a lap.
               Recorded with <code>apex replay</code> and{" "}
               <SourceLink {...REPLAY_SOURCE} file="results/runs/configs/replay.json" /> at commit
-              442528b, before a change to the exploration planner made lap 1 3.3 s faster on average
-              (see Results), then downsampled for the page.
+              442528b, then downsampled for the page. That commit predates a change to the
+              exploration planner that made lap 1 3.3 s faster on average, from 40.06 to 36.75 s
+              over the evaluation&apos;s runs (
+              <SourceLink {...SOURCE} file="docs/evaluation.md" line={[20, 23]} />
+              ).
             </>
           }
         >
@@ -146,13 +152,14 @@ export default function Page() {
           Means over the runs; the racing lap is the mean of laps 2 to 10, map error is the RMS
           distance from each landmark to its cone after lap 1 (1.4 cm at the median run), tracking
           is the RMS lateral error from the raceline. Perfect perception and state make a racing lap
-          0.04 s faster. Source:{" "}
+          0.04 s faster: the unrounded means are 23.826 and 23.783 s, so the rounded laps above are
+          0.05 s apart. Source:{" "}
           <SourceLink
             {...SOURCE}
             file="results/runs/README.md"
             anchor="baseline-the-full-stack-against-the-oracles"
-          />
-          .
+          />{" "}
+          and <SourceLink {...SOURCE} file="results/runs/baseline/summary.json" />.
         </p>
 
         <BarChart
@@ -207,8 +214,8 @@ export default function Page() {
             <>
               From noiseless sensors to twice the default noise, every run finishes with no penalty,
               with racing laps within 0.13% of the default&apos;s, and the errors grow roughly in
-              proportion. At four times the noise every run still finishes, but three of the 12
-              knock 5 cones, all in racing laps, and association recall falls to 80%. Source:{" "}
+              proportion. At four times the noise every run still finishes, but 5 cones fall in
+              three of the 12 runs, all in racing laps, and association recall falls to 80%. Source:{" "}
               <SourceLink
                 {...SOURCE}
                 file="results/runs/README.md"
@@ -241,10 +248,13 @@ export default function Page() {
           caption={
             <>
               Both solve every QP of 1,000 MPC calls on the simulated mixed layout. The
-              structure-exploiting solver is 4.7 to 5.2 times faster warm-started, and its cost
-              grows linearly with the horizon. The raceline&apos;s dense QP solver beats OSQP too:{" "}
-              {results.racelineQp.oursMs} ms against {results.racelineQp.osqpMs} ms at 1e-9. Source:{" "}
-              <SourceLink {...SOURCE} file="results/control/qp_bench.md" />.
+              structure-exploiting solver is {mpcSpeedup.min.toFixed(1)} to{" "}
+              {mpcSpeedup.max.toFixed(1)} times faster warm-started, and its cost grows linearly
+              with the horizon. The raceline&apos;s dense QP solver beats OSQP too, to 1e-9 on 30
+              raceline QPs: a median of {results.racelineQp.oursMs} ms against{" "}
+              {results.racelineQp.osqpMs} ms. Source:{" "}
+              <SourceLink {...SOURCE} file="results/control/qp_bench.md" />; for the raceline,{" "}
+              <SourceLink {...SOURCE} file="docs/planning.md" line={[466, 471]} />.
             </>
           }
         />
@@ -493,6 +503,12 @@ export default function Page() {
             these or overlapping tracks. Results on fresh tracks may be worse.
           </li>
           <li>
+            <strong>The oracle is not an optimum.</strong> It is the same planner and controller
+            given perfect perception and state, and it still explores lap 1 without a map. The 0.04
+            s gap measures what sensing and estimation cost, not the distance from the fastest
+            possible lap.
+          </li>
+          <li>
             <strong>The race strategy is tested as a method, not on a car.</strong> Its tire and
             battery parameters are assumptions typical of the class, not fitted to real data, and
             the calibration run has not been made. Under its grip limit every strategy run is slower
@@ -509,7 +525,8 @@ export default function Page() {
           <li>
             <strong>The localization filter can be overconfident while racing:</strong> in the
             estimation bench its racing pose NEES (normalized estimation error squared) reaches 7.2
-            against an ideal of 3, probably because the map&apos;s covariance after lap 1 inherits
+            with the real perception (one of five drives clearly above the ideal of 3) and 9.7 with
+            synthetic observations, probably because the map&apos;s covariance after lap 1 inherits
             the odometry model&apos;s optimism.
           </li>
           <li>
@@ -519,7 +536,9 @@ export default function Page() {
         </ul>
         <p className="project-source">
           Source: <SourceLink {...SOURCE} file="README.md" anchor="limitations" />; for the race
-          strategy, <SourceLink {...SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />.
+          strategy, <SourceLink {...SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />;
+          for the NEES with synthetic observations,{" "}
+          <SourceLink {...SOURCE} file="docs/estimation.md" line={[393, 396]} />.
         </p>
       </Section>
     </div>

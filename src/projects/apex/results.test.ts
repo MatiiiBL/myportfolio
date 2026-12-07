@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import results from "./data/results.json";
 
-// The page's captions quote these numbers; they must follow from the data.
+// These tests check results.json against itself (the baseline means match the per-track table)
+// and against two claims the captions type in: the MPC is the tightest module against its budget,
+// and recall at four times the noise rounds to 80%. They do not read Page.tsx; its other caption
+// figures are typed there next to their source links.
 const mean = (xs: number[]) => xs.reduce((sum, x) => sum + x, 0) / xs.length;
 
 describe("the evaluation results", () => {

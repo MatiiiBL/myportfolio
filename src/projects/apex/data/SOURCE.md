@@ -23,8 +23,11 @@ The run reports 10 laps in 262.96 s with no penalty, lap 1 in 41.72 s and a best
 24.52 s. It predates the exploration planner's change that made lap 1 3.3 s faster on average
 (`docs/evaluation.md` at the commit of `results.json`, lines 20-23); the repository re-recorded
 its `replay.gif` after that change (commit `7190446646d13010eb3eca554fa32eb27f6740f6`), and the
-config is unchanged. The replay here was not re-recorded, so its lap 1 is slower than the
-evaluation's mean. The file keeps, downsampled without visible loss at the page's scale:
+config is unchanged. The replay here was not re-recorded: its lap 1 (41.72 s) is close to the
+`mixed` layout's mean lap 1 at `442528b6452fcca24b986a463a1169e893cb3ee9` (41.83 s over three
+seeds, `docs/evaluation.md` line 138), against 38.86 s at the commit of `results.json` (line 143).
+Its gap to the 36.75 s mean over all 11 tracks is partly the layout's and partly the commit's. The
+file keeps, downsampled without visible loss at the page's scale:
 
 | Key                      | From the recording                                                  | Reduction                                                   |
 | ------------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -38,8 +41,8 @@ evaluation's mean. The file keeps, downsampled without visible loss at the page'
 ## `results.json`
 
 At commit `2ef8c682f98b0a800d959c146f940d89d7917429`. The evaluation files there give the
-numbers of the runs made at commit `8e568dc` (`docs/evaluation.md`, line 9;
-`results/runs/README.md`, line 3).
+numbers of the runs made at commit `8e568dc4b6f3701227100486dde7b57b8bc441a2`
+(`docs/evaluation.md`, line 9; `results/runs/README.md`, line 3).
 
 | Key           | File                          | Where                                                    |
 | ------------- | ----------------------------- | -------------------------------------------------------- |
