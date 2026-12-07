@@ -94,7 +94,7 @@ export const projects: Project[] = [
       { value: "3.8×", label: "smaller weights than f32 with Q8_0 (538 → 143 MB)" },
       { value: "3", label: "sanitizers in CI: ASan, UBSan, TSan" },
     ],
-    tags: ["C++20", "safetensors", "bf16", "Q8_0", "doctest"],
+    tags: ["C++20", "bf16 · Q8_0", "Speculative decoding", "Paged KV cache", "doctest"],
     repo: gh("MatiiiBL/LLM-inference-engine"),
     links: [
       {
