@@ -7,15 +7,24 @@ import { projectBySlug } from "../../content/projects";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import replay from "./data/replay.json";
 import results from "./data/results.json";
+import strategy from "./data/strategy.json";
 import { ReplayViewer } from "./ReplayViewer";
 import "../../components/ProjectPage.css";
 
 const project = projectBySlug("apex");
 if (!project?.repo) throw new Error("src/content/projects.ts has no public apex repository");
-/** The repository at the commit every number on this page comes from (data/SOURCE.md). */
+/** The repository at the commit the page's numbers come from (data/SOURCE.md)... */
 const SOURCE = { repo: project.repo, commit: "442528b6452fcca24b986a463a1169e893cb3ee9" };
+/** ...except the race strategy's, which come from a later commit of main (data/SOURCE.md). */
+const STRATEGY_SOURCE = {
+  repo: project.repo,
+  commit: "8ba8e4c3743326736b04526bd5f37a571e929325",
+};
 
 const micro = (us: number) => (us >= 1000 ? `${us / 1000} ms` : `${us} µs`);
+/** A signed difference with a true minus sign, e.g. "−13.03 s" or "+16.61 s". */
+const signed = (v: number, digits: number, unit: string) =>
+  `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(digits)}${unit}`;
 
 // The Apex page body, inside ProjectLayout (docs/site.md, "Project pages").
 export default function Page() {
@@ -271,6 +280,147 @@ export default function Page() {
         </p>
       </Section>
 
+      <Section
+        id="strategy"
+        title="Race strategy: a different pace for each lap"
+        kicker="Simulated · uncalibrated models"
+        navLabel="Strategy"
+      >
+        <div className="project-prose">
+          <p>
+            The stack drives every racing lap the same way. A race engineer would not, so I added an
+            opt-in strategy layer. The simulator gains models of tire temperature and wear, of the
+            battery&apos;s charge, and of the 80 kW limit the Formula Student rules set at the
+            battery&apos;s outlet. The car&apos;s software keeps its own copy of those models and
+            updates it from its own estimates, never from the simulator&apos;s truth.
+          </p>
+          <p>
+            When the raceline is ready, a dynamic program over laps 2 to 10 chooses three targets
+            for each lap: the grip factor (the share of the tires&apos; nominal grip the speed
+            profile may plan for, 0.55 to 0.75), a power cap (40 to 80 kW), and how much of the
+            braking the motors recover (none, half or all). It predicts each lap with a fast lap
+            model, the raceline&apos;s speed profile with the tire and battery models integrated
+            along it, and carries the tire temperature and the energy used from lap to lap.
+            Trackdrive points depend only on time and penalties, so it minimizes the total time,
+            under three limits: plan for at most 75% of the grip the tires really have at their
+            temperature, keep the tires under 100 °C and the battery above 10% charge. The baseline
+            is the constant pace: the one action, the same on every lap, that the same model finds
+            best under the same limits. With the layer off, nothing changes and the
+            repository&apos;s other results reproduce bit for bit.
+          </p>
+        </div>
+
+        <TableRegion label="Race strategy results table">
+          <table className="project-table">
+            <caption>Total time for ten simulated laps, seed 1, one run per cell</caption>
+            <thead>
+              <tr>
+                <th scope="col">Track</th>
+                <th scope="col">No strategy</th>
+                <th scope="col">Constant pace</th>
+                <th scope="col">Plan</th>
+                <th scope="col">Plan vs constant</th>
+                <th scope="col">Plan vs no strategy</th>
+              </tr>
+            </thead>
+            <tbody>
+              {strategy.s1.map(({ track, noStrategy, constant, plan }) => (
+                <tr key={track}>
+                  <th scope="row">{track}</th>
+                  <td>{noStrategy.totalS.toFixed(2)} s</td>
+                  <td>{constant.totalS.toFixed(2)} s</td>
+                  <td>{plan.totalS.toFixed(2)} s</td>
+                  <td>
+                    {signed(plan.totalS - constant.totalS, 2, " s")} (
+                    {signed((100 * (plan.totalS - constant.totalS)) / constant.totalS, 1, "%")})
+                  </td>
+                  <td>{signed(plan.totalS - noStrategy.totalS, 2, " s")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableRegion>
+        <p className="project-source">
+          Every run finished with no cone hit, with the tire and battery models on in the simulator.
+          The constant pace chose a grip factor of 0.55 on every track; every action in these runs
+          used the full 80 kW and no recovery. Re-solving the plan at every lap from the car&apos;s
+          own estimate gave the same result in every case. Source:{" "}
+          <SourceLink {...STRATEGY_SOURCE} file="results/strategy/README.md" />.
+        </p>
+
+        <div className="project-prose">
+          <p>
+            Under the same models and limits, the plan beats the constant pace by 3.2 to 4.9%. The
+            reason is cold tires. After the exploration lap, driven at 12 m/s, the tires are at
+            about 26 °C, far below the model&apos;s 65 °C optimum, so the grip limit holds the first
+            racing laps to a grip factor of 0.55. As the tires warm, the plan steps up to 0.60 and
+            then 0.65. The constant pace has to suit the coldest lap all race.
+          </p>
+          <p>
+            Two results limit that claim. First, the car with no strategy layer is still the fastest
+            on every track, 15.32 to 17.35 s ahead of the plan over ten laps. It keeps its grip
+            factor of 0.70 and ignores the 75% limit: on 26 °C tires, 0.70 asks for 92% of the grip
+            they have. It hit no cones in these runs, but one run per track cannot tell whether the
+            limit is too cautious or the car was lucky; that needs a cone study over many seeds.
+            Second, the tire and battery parameters are assumptions typical of the class, not fitted
+            to any real car, tire or battery, and the calibration run has not been made. These runs
+            test the method, not a car.
+          </p>
+        </div>
+
+        <LineChart
+          title="Lap times on the mixed layout, laps 2 to 10"
+          subtitle="simulated · seed 1 · one run per car · uncalibrated tire and battery models"
+          x={{ type: "linear", label: "lap", ticks: [2, 3, 4, 5, 6, 7, 8, 9, 10] }}
+          y={{ type: "linear", label: "lap time (s)", format: (v) => `${v.toFixed(2)} s` }}
+          series={[
+            {
+              id: "plan",
+              label: "Plan",
+              points: strategy.mixedLaps.plan.slice(1).map((y, i) => ({
+                x: i + 2,
+                y,
+                note: `plan's grip factor ${strategy.mixedLaps.planGripFactors[i]?.toFixed(2)}`,
+              })),
+            },
+            {
+              id: "constant",
+              label: "Constant pace",
+              points: strategy.mixedLaps.constant.slice(1).map((y, i) => ({ x: i + 2, y })),
+            },
+            {
+              id: "none",
+              label: "No strategy",
+              points: strategy.mixedLaps.noStrategy.slice(1).map((y, i) => ({ x: i + 2, y })),
+            },
+          ]}
+          endLabels
+          caption={
+            <>
+              Lap 1, the exploration lap, takes {strategy.mixedLaps.plan[0]?.toFixed(2)} s for all
+              three cars. The constant pace holds a grip factor of 0.55 for nine laps. The plan
+              steps to 0.60 on lap 4 and to 0.65 on lap 7, and each step takes more than a second
+              off the lap. The car with no strategy races at 0.70 from lap 2. Source:{" "}
+              <SourceLink {...STRATEGY_SOURCE} file="results/strategy/runs" dir />, the three{" "}
+              <code>s1_mixed</code> runs.
+            </>
+          }
+        />
+
+        <div className="project-prose">
+          <p>
+            The Driverless Cup scores no energy, so the repository also tries an assumed
+            energy-limited variant: the same trackdrive on the mixed layout with a{" "}
+            {strategy.s2.budgetWh} Wh budget, 80% of what the car with no strategy uses. Over three
+            seeds the plan is 8.17 to 8.20 s faster than the constant pace for 32.2 Wh more. The
+            budget never binds, though: with a 40 kW cap and full recovery on every lap, both use
+            under 600 Wh of it, so the energy trade-off this variant was built to show does not
+            appear yet. Source:{" "}
+            <SourceLink {...STRATEGY_SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />.
+          </p>
+        </div>
+      </Section>
+
       <Section id="how" title="How it works">
         <div className="project-how">
           <Figure
@@ -327,14 +477,23 @@ export default function Page() {
         <ul className="project-limits">
           <li>
             <strong>The world is simulated, and simple.</strong> The ground is flat, LiDAR scans are
-            instantaneous, knocked cones stay put, sensor noise is Gaussian, and the tires have no
-            temperature or wear. The errors measured here are those of this world, not of a real
-            track.
+            instantaneous, knocked cones stay put, sensor noise is Gaussian, and outside the race
+            strategy&apos;s runs the tires have no temperature or wear. The errors measured here are
+            those of this world, not of a real track.
           </li>
           <li>
             <strong>The grip is assumed known.</strong> The planner races at 70% of the tires&apos;
             nominal grip and does not adapt. On a track with 30% less grip than nominal, 6 of 12
             runs fail (three leave the track, three stall) and the others knock 20 to 35 cones.
+          </li>
+          <li>
+            <strong>The race strategy is tested as a method, not on a car.</strong> Its tire and
+            battery parameters are assumptions typical of the class, not fitted to real data, and
+            the calibration run has not been made. Under its grip limit every strategy run is slower
+            than the car with no strategy, which hit no cones in one run per track; whether the
+            limit is too cautious needs a cone study over many seeds. The trackdrive runs use one
+            seed on each of three layouts, and the energy-limited variant is assumed and its budget
+            did not bind.
           </li>
           <li>
             <strong>33 runs show typical behavior, not rare failures.</strong> About one MPC command
@@ -352,7 +511,9 @@ export default function Page() {
           </li>
         </ul>
         <p className="project-source">
-          Source: <SourceLink {...SOURCE} file="README.md" anchor="limitations" />.
+          Source: <SourceLink {...SOURCE} file="README.md" anchor="limitations" />; for the race
+          strategy,{" "}
+          <SourceLink {...STRATEGY_SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />.
         </p>
       </Section>
     </div>
