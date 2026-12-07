@@ -153,7 +153,9 @@ same:
 - Performance: Lighthouse 95+ in every category on the home page and every project page (mobile
   profile). Home page JavaScript under 120 kB gzipped, counting the scroll intro's engine
   (`scripts/budget.ts` fails the build when it is over); fonts self-hosted (no third-party
-  requests at all); images sized and lazy-loaded.
+  requests; the one exception today is the Apex replay demo in `public/demos/apex-replay/`,
+  which loads three.js from jsDelivr, and whether to self-host it is still open); images sized
+  and lazy-loaded.
 - Works without JavaScript for reading (prerendered HTML); interactivity is an enhancement.
 - No analytics, trackers or cookies.
 
