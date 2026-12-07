@@ -1,6 +1,8 @@
 import type { Featured, MinorProject, Project } from "./types";
 
 const gh = (repo: string) => `https://github.com/${repo}`;
+/** The Apex repository's files at the commit its page's numbers come from. */
+const APEX_AT_SOURCE = `${gh("MatiiiBL/apex-driverless")}/blob/2ef8c682f98b0a800d959c146f940d89d7917429`;
 
 // Flagship projects, in the order the home page shows them. Every number is from the project's
 // README or committed results (docs/site.md lists the sources).
@@ -33,23 +35,23 @@ export const projects: Project[] = [
     kicker: "Robotics · C++20",
     tagline: "An autonomous Formula Student Driverless stack, and the simulator it races in.",
     summary:
-      "In simulation, on a track it has never seen, lap 1 maps the cones with LiDAR, camera and " +
-      "EKF-SLAM; laps " +
-      "2–10 race a minimum-curvature raceline with model predictive control. Every algorithm is " +
-      "written from scratch, down to the QP solvers.",
+      "In simulation, starting with no map of the track, lap 1 maps the cones with LiDAR, camera " +
+      "and EKF-SLAM; laps 2–10 race a minimum-curvature raceline with model predictive control. " +
+      "Every algorithm is written from scratch, down to the QP solvers.",
     stats: [
-      { value: "33/33", label: "simulated ten-lap runs on unseen tracks, no cone hit" },
-      { value: "1.4 cm", label: "median cone-map error after lap 1" },
-      { value: "341 µs", label: "MPC p99 on one core (budget 2 ms)" },
-    ],
-    tags: ["C++20", "EKF-SLAM", "MPC", "Eigen", "CMake", "507 tests"],
-    repo: gh("MatiiiBL/apex-driverless"),
-    links: [
-      { label: "Design", href: `${gh("MatiiiBL/apex-driverless")}/blob/main/docs/design.md` },
       {
-        label: "Evaluation",
-        href: `${gh("MatiiiBL/apex-driverless")}/blob/main/docs/evaluation.md`,
+        value: "33/33",
+        label: "simulated ten-lap runs, no cone hit, on 11 fixed tracks also used in development",
       },
+      { value: "1.4 cm", label: "median cone-map error after lap 1" },
+      { value: "358 µs", label: "MPC p99 on one core (budget 2 ms)" },
+    ],
+    tags: ["C++20", "EKF-SLAM", "MPC", "Eigen", "CMake", "582 tests"],
+    repo: gh("MatiiiBL/apex-driverless"),
+    // The docs at the commit the page's numbers come from (src/projects/apex/data/SOURCE.md).
+    links: [
+      { label: "Design", href: `${APEX_AT_SOURCE}/docs/design.md` },
+      { label: "Evaluation", href: `${APEX_AT_SOURCE}/docs/evaluation.md` },
     ],
     date: "Nov 2026",
   },
@@ -255,9 +257,10 @@ export const featured: Featured[] = [
     slug: "apex",
     kicker: "Robotics · C++20",
     pitch:
-      "A Formula Student Driverless stack written from scratch: SLAM with an extended Kalman " +
-      "filter maps the cones on lap 1, model predictive control races laps 2–10, and 33 of 33 " +
-      "simulated runs on unseen tracks hit no cone.",
+      "A Formula Student Driverless stack written from scratch: starting with no map, SLAM with " +
+      "an extended Kalman filter maps the cones on lap 1, model predictive control races laps " +
+      "2–10, and 33 of 33 simulated runs on 11 fixed tracks hit no cone (the same tracks were " +
+      "used during development).",
     repo: gh("MatiiiBL/apex-driverless"),
     extra: { label: "Watch a 3D replay", href: "demos/apex-replay/" },
   },
