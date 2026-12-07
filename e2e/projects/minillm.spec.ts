@@ -23,6 +23,9 @@ for (const colorScheme of ["dark", "light"] as const) {
         "Q8_0, one block at a time",
         "Results",
         "How it works",
+        "Speculative decoding",
+        "Paged KV cache",
+        "Speed: what survived 40 paired trials",
         "Limits",
       ]) {
         await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
