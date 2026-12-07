@@ -286,9 +286,7 @@ export default function Page() {
             <caption>The two drafters</caption>
             <thead>
               <tr>
-                <th scope="col">
-                  <code>--draft</code>
-                </th>
+                <th scope="col">Drafter</th>
                 <th scope="col" className="project-text">
                   How it guesses
                 </th>
@@ -355,12 +353,13 @@ export default function Page() {
             Q8_0 copy&apos;s guesses were accepted 81% to 100% of the time over three prompts
             (prose, code and JSON), greedy or sampled, and k from 1 to 8; n-gram guesses on prose at
             temperature 0.8, only 3% to 20% of the time. Whether that becomes speed is not settled.
-            The one committed sweep took the fastest of 3 rounds on a loaded machine, with no
-            confidence intervals, and its own notes call differences under about 10% noise; the
-            paired run further down did not re-measure it. There are also structural reasons to
-            expect small gains here: the draft is the model itself, quantized, rather than a smaller
-            model, and a pass over k + 1 tokens does k + 1 times the multiply-adds (about 0.13
-            billion per token), so on this CPU verifying k guesses costs more than one decode pass.
+            The one committed sweep took the fastest of 3 rounds (greedy) or the median of 5
+            (sampled) on a loaded machine, with no confidence intervals, and its own notes call
+            differences under about 10% noise; the paired run further down did not re-measure it.
+            There are also structural reasons to expect small gains here: the draft is the model
+            itself, quantized, rather than a smaller model, and a pass over k + 1 tokens does k + 1
+            times the multiply-adds (about 0.13 billion per token), so on this CPU verifying k
+            guesses costs more than one decode pass.
           </p>
         </div>
         <p className="project-source">
@@ -449,7 +448,9 @@ export default function Page() {
             <caption>KV memory by block accounting, SmolLM2-135M (45 KiB per position)</caption>
             <thead>
               <tr>
-                <th scope="col">Workload</th>
+                <th scope="col" className="project-text">
+                  Workload
+                </th>
                 <th scope="col">Paged, shared</th>
                 <th scope="col">Contiguous, exact length</th>
                 <th scope="col">Contiguous, 2,048 positions each</th>
@@ -457,7 +458,9 @@ export default function Page() {
             </thead>
             <tbody>
               <tr>
-                <th scope="row">16 requests, one 512-token system prompt, 32 + 64 tokens each</th>
+                <th scope="row" className="project-text">
+                  16 requests share a 512-token prompt; 32 more prompt tokens and 64 generated each
+                </th>
                 <td>
                   <strong>90.0 MiB</strong>
                 </td>
@@ -465,7 +468,9 @@ export default function Page() {
                 <td>1,440.0 MiB</td>
               </tr>
               <tr>
-                <th scope="row">32 requests, one 300-token system prompt, mixed lengths</th>
+                <th scope="row" className="project-text">
+                  32 requests share a 300-token prompt; mixed lengths, 19,528 positions in all
+                </th>
                 <td>
                   <strong>476.0 MiB</strong>
                 </td>
@@ -473,7 +478,9 @@ export default function Page() {
                 <td>2,880.0 MiB</td>
               </tr>
               <tr>
-                <th scope="row">8 samples of one 256-token prompt, 128 tokens each</th>
+                <th scope="row" className="project-text">
+                  8 samples fork one 256-token prompt; 128 generated each
+                </th>
                 <td>
                   <strong>56.2 MiB</strong>
                 </td>
@@ -498,8 +505,8 @@ export default function Page() {
             contiguous cache at a short context, and a small overhead at long contexts is not ruled
             out. A prefix-cache hit skips the cached positions&apos; work: in one run on the loaded
             machine, a 144-token request with 128 positions cached reached its first token in 27.3
-            ms instead of 219.8 ms, 7.4× to 8.5× faster over 7 rounds. The paired run below measured
-            paged decode, base against new, but not prefix hits.
+            ms instead of 219.8 ms, with per-round ratios of 7.4× to 8.5× over 7 rounds. The paired
+            run below measured paged decode, base against new, but not prefix hits.
           </p>
         </div>
         <p className="project-source">

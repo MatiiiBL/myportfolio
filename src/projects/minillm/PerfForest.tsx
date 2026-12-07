@@ -31,7 +31,7 @@ const GROUP_HEIGHT = 30;
 const BOTTOM = 44;
 const CAP = 5;
 
-const rowHeight = (wide: boolean) => (wide ? 28 : 38);
+const rowHeight = (wide: boolean) => (wide ? 28 : 40);
 const rowCount = PERF_GROUPS.reduce((n, g) => n + g.items.length, 0);
 
 function f(v: number) {
@@ -130,7 +130,7 @@ export function PerfForest() {
           y += GROUP_HEIGHT;
           for (const item of group.items) {
             const { row } = item;
-            const cy = wide ? y + rh / 2 : y + 26;
+            const cy = wide ? y + rh / 2 : y + 27;
             const ly = wide ? cy + 4 : y + CHART_FONT_SIZE;
             const lo = x(row.ciLo);
             const hi = x(row.ciHi);
