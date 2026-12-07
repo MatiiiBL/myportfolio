@@ -1,17 +1,18 @@
 # Sources
 
 Every file comes from the Apex repository,
-[github.com/MatiiiBL/apex-driverless](https://github.com/MatiiiBL/apex-driverless). `replay.json`
-and `results.json` are from commit `442528b6452fcca24b986a463a1169e893cb3ee9`; `strategy.json` is
-from commit `8ba8e4c3743326736b04526bd5f37a571e929325`, the head of `main` when it was copied
-(2026-12-07). Every run is simulated: the car, its sensors and the track are the repository's
-simulator.
+[github.com/MatiiiBL/apex-driverless](https://github.com/MatiiiBL/apex-driverless).
+`results.json` and `strategy.json` are from commit `2ef8c682f98b0a800d959c146f940d89d7917429`,
+the head of `main` on 2026-12-07; `replay.json` was recorded at the earlier commit
+`442528b6452fcca24b986a463a1169e893cb3ee9` (below). Every run is simulated: the car, its sensors
+and the track are the repository's simulator.
 
 ## `replay.json`
 
 One recorded run: the default car on the `mixed` reference layout, seed 1, config
-`results/runs/configs/replay.json`, the same run as the repository's `docs/img/replay.gif`. The
-recording is not committed upstream (750 KB), so it was produced from the commit above:
+`results/runs/configs/replay.json`, the same run as the repository's `docs/img/replay.gif` at
+commit `442528b6452fcca24b986a463a1169e893cb3ee9`. The recording is not committed upstream
+(750 KB), so it was produced from that commit:
 
 ```sh
 make PRESET=release build
@@ -19,7 +20,11 @@ build/release/apps/apex replay --config results/runs/configs/replay.json --out r
 ```
 
 The run reports 10 laps in 262.96 s with no penalty, lap 1 in 41.72 s and a best lap of
-24.52 s. The file keeps, downsampled without visible loss at the page's scale:
+24.52 s. It predates the exploration planner's change that made lap 1 3.3 s faster on average
+(`docs/evaluation.md` at the commit of `results.json`, lines 20-23); the repository re-recorded
+its `replay.gif` after that change (commit `7190446646d13010eb3eca554fa32eb27f6740f6`), and the
+config is unchanged. The replay here was not re-recorded, so its lap 1 is slower than the
+evaluation's mean. The file keeps, downsampled without visible loss at the page's scale:
 
 | Key                      | From the recording                                                  | Reduction                                                   |
 | ------------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -32,11 +37,15 @@ The run reports 10 laps in 262.96 s with no penalty, lap 1 in 41.72 s and a best
 
 ## `results.json`
 
+At commit `2ef8c682f98b0a800d959c146f940d89d7917429`. The evaluation files there give the
+numbers of the runs made at commit `8e568dc` (`docs/evaluation.md`, line 9;
+`results/runs/README.md`, line 3).
+
 | Key           | File                          | Where                                                    |
 | ------------- | ----------------------------- | -------------------------------------------------------- |
 | `baseline`    | `results/runs/README.md`      | "Baseline: the full stack against the oracles" (means)   |
 | `compute`     | `docs/evaluation.md`          | "Compute" (full stack, one core of an Apple M4)          |
-| `noise`       | `results/runs/README.md`      | "Ablation: sensor noise"                                 |
+| `noise`       | `results/runs/README.md`      | "Ablation: sensor noise" (cones at ×4: evaluation.md)    |
 | `controllers` | `docs/evaluation.md`          | "Tracking", the controller ablation                      |
 | `mpcQp`       | `results/control/qp_bench.md` | warm-started p50 per QP, both solvers, tolerance 1e-6    |
 | `racelineQp`  | `docs/planning.md`            | "QP solver", benchmark against OSQP                      |
@@ -44,8 +53,11 @@ The run reports 10 laps in 262.96 s with no penalty, lap 1 in 41.72 s and a best
 
 ## `strategy.json`
 
-The race-strategy runs of `docs/strategy.md`, section 10 (R1 to R4), at commit
-`8ba8e4c3743326736b04526bd5f37a571e929325`. Each run is one ten-lap `apex run` with the opt-in
+The race-strategy runs of `docs/strategy.md`, section 10 (R1 to R4). First copied at commit
+`8ba8e4c3743326736b04526bd5f37a571e929325`; `results/strategy/` is identical at
+`2ef8c682f98b0a800d959c146f940d89d7917429`, where section 10 changed only the stock car's lead
+from "6.0-7.4 %" to "5.9-7.4 %" (`docs/strategy.md`, line 732), a figure this page gives in
+seconds instead. Each run is one ten-lap `apex run` with the opt-in
 tyre and battery truth models on, using the provisional, uncalibrated parameters (the calibration
 run R0 has not been made). The configs are in `results/strategy/configs/`, the results in
 `results/strategy/runs/`, the tables in `results/strategy/README.md`.

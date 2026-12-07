@@ -14,12 +14,9 @@ import "../../components/ProjectPage.css";
 const project = projectBySlug("apex");
 if (!project?.repo) throw new Error("src/content/projects.ts has no public apex repository");
 /** The repository at the commit the page's numbers come from (data/SOURCE.md)... */
-const SOURCE = { repo: project.repo, commit: "442528b6452fcca24b986a463a1169e893cb3ee9" };
-/** ...except the race strategy's, which come from a later commit of main (data/SOURCE.md). */
-const STRATEGY_SOURCE = {
-  repo: project.repo,
-  commit: "8ba8e4c3743326736b04526bd5f37a571e929325",
-};
+const SOURCE = { repo: project.repo, commit: "2ef8c682f98b0a800d959c146f940d89d7917429" };
+/** ...except the replay's: that run was recorded at an earlier commit (data/SOURCE.md). */
+const REPLAY_SOURCE = { repo: project.repo, commit: "442528b6452fcca24b986a463a1169e893cb3ee9" };
 
 const micro = (us: number) => (us >= 1000 ? `${us / 1000} ms` : `${us} µs`);
 /** A signed difference with a true minus sign, e.g. "−13.03 s" or "+16.61 s". */
@@ -37,20 +34,21 @@ export default function Page() {
           <p>
             I wrote Apex from scratch in C++20: the software of an autonomous Formula Student
             Driverless race car, and the simulator it races in. Every run on this page happens in
-            that simulator. The car is staged on a track it has never seen, marked only by blue
-            cones on the left and yellow cones on the right. On lap 1 it finds the cones with a
-            LiDAR and a camera, builds a map while localizing in it (EKF-SLAM: an extended Kalman
-            filter over the car&apos;s pose and every cone), and drives a path planned through the
-            cones it has seen so far. Back at the line it closes the map, computes a
-            minimum-curvature raceline and races nine more laps with model predictive control (MPC).
+            that simulator. The car is staged on a track it has no map of, marked only by blue cones
+            on the left and yellow cones on the right. On lap 1 it finds the cones with a LiDAR and
+            a camera, builds a map while localizing in it (EKF-SLAM: an extended Kalman filter over
+            the car&apos;s pose and every cone), and drives a path planned through the cones it has
+            seen so far. Back at the line it closes the map, computes a minimum-curvature raceline
+            and races nine more laps with model predictive control (MPC).
           </p>
           <p>
             Each part is a known algorithm. The hard part is making them work together on noisy
             data, inside a real-time budget, and finding out where each one fails. Every algorithm
             is implemented in the repository, down to the Delaunay triangulation and both
             quadratic-programming (QP) solvers, and every fast path is checked against a slow,
-            obviously correct one. On eleven simulated tracks it had never seen, three seeds each,
-            the car finished all 33 ten-lap runs without knocking a cone.
+            obviously correct one. On 11 fixed simulated tracks, three seeds each, every run
+            starting with no map, the car finished all 33 ten-lap runs without knocking a cone. The
+            same tracks were used during development, so this is not a held-out test.
           </p>
         </div>
       </Section>
@@ -83,8 +81,9 @@ export default function Page() {
               Faint dots are cones it has not mapped yet; the car never sees them. Play, scrub with
               the slider (its arrow keys move 1 s, Page Up and Page Down 10 s), or pick a lap.
               Recorded with <code>apex replay</code> and{" "}
-              <SourceLink {...SOURCE} file="results/runs/configs/replay.json" />, then downsampled
-              for the page.
+              <SourceLink {...REPLAY_SOURCE} file="results/runs/configs/replay.json" /> at commit
+              442528b, before a change to the exploration planner made lap 1 3.3 s faster on average
+              (see Results), then downsampled for the page.
             </>
           }
         >
@@ -102,11 +101,12 @@ export default function Page() {
       <Section id="results" title="Results">
         <div className="project-prose">
           <p>
-            From the repository&apos;s evaluation: eleven tracks the stack had never seen (eight
-            generated circuits and three reference layouts), three seeds each. Every run is paired
-            with the same car given perfect perception and state, the <em>oracle</em>, which
-            separates what sensing costs from what planning and control cost. Everything runs in the
-            simulator.
+            From the repository&apos;s evaluation: 11 fixed tracks (eight generated circuits and
+            three reference layouts), three seeds each, every run starting with no map. Parameters
+            were tuned on these or overlapping tracks, so they are not held out. Every baseline run
+            is paired with the same car given perfect perception and state, the <em>oracle</em>,
+            which separates what sensing costs from what planning and control cost. Everything runs
+            in the simulator.
           </p>
         </div>
 
@@ -175,7 +175,7 @@ export default function Page() {
               Wall-clock time of the car&apos;s software while it drives three simulated laps on
               each reference layout, with nothing else running. The MPC is the tightest, at{" "}
               {results.compute[0]?.p99Us} µs against 2 ms; the whole closed loop, simulator
-              included, runs 43.6 times faster than real time. Source:{" "}
+              included, runs 43.0 times faster than real time. Source:{" "}
               <SourceLink {...SOURCE} file="docs/evaluation.md" anchor="compute" />.
             </>
           }
@@ -205,15 +205,16 @@ export default function Page() {
           endLabels
           caption={
             <>
-              Every run finishes with no penalty from noiseless sensors to four times the default
-              noise, with racing laps within 0.12% of the default&apos;s. The errors grow roughly in
-              proportion; at four times the noise, association recall falls to 81%. Source:{" "}
+              From noiseless sensors to twice the default noise, every run finishes with no penalty,
+              with racing laps within 0.13% of the default&apos;s, and the errors grow roughly in
+              proportion. At four times the noise every run still finishes, but three of the 12
+              knock 5 cones, all in racing laps, and association recall falls to 80%. Source:{" "}
               <SourceLink
                 {...SOURCE}
                 file="results/runs/README.md"
                 anchor="ablation-sensor-noise"
-              />
-              .
+              />{" "}
+              and <SourceLink {...SOURCE} file="docs/evaluation.md" anchor="ablations" />.
             </>
           }
         />
@@ -345,7 +346,7 @@ export default function Page() {
           The constant pace chose a grip factor of 0.55 on every track; every action in these runs
           used the full 80 kW and no recovery. Re-solving the plan at every lap from the car&apos;s
           own estimate gave the same result in every case. Source:{" "}
-          <SourceLink {...STRATEGY_SOURCE} file="results/strategy/README.md" />.
+          <SourceLink {...SOURCE} file="results/strategy/README.md" />.
         </p>
 
         <div className="project-prose">
@@ -401,7 +402,7 @@ export default function Page() {
               three cars. The constant pace holds a grip factor of 0.55 for nine laps. The plan
               steps to 0.60 on lap 4 and to 0.65 on lap 7, and each step takes more than a second
               off the lap. The car with no strategy races at 0.70 from lap 2. Source:{" "}
-              <SourceLink {...STRATEGY_SOURCE} file="results/strategy/runs" dir />, the three{" "}
+              <SourceLink {...SOURCE} file="results/strategy/runs" dir />, the three{" "}
               <code>s1_mixed</code> runs.
             </>
           }
@@ -416,7 +417,7 @@ export default function Page() {
             budget never binds, though: with a 40 kW cap and full recovery on every lap, both use
             under 600 Wh of it, so the energy trade-off this variant was built to show does not
             appear yet. Source:{" "}
-            <SourceLink {...STRATEGY_SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />.
+            <SourceLink {...SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />.
           </p>
         </div>
       </Section>
@@ -463,10 +464,10 @@ export default function Page() {
               <p>
                 The first speed profile used one friction ellipse for the whole car, and the car
                 slid wide at every corner entry. Under hard braking the load moves to the front
-                while the brakes keep a 60/40 split: at −18.5 m/s² the rear carries 32% of the load
-                and 40% of the braking. The planner now checks each axle&apos;s ellipse, and the MPC
-                bounds its acceleration by what each axle has left after the corner&apos;s lateral
-                force.
+                while the brakes keep a 60/40 split: at 25 m/s on a straight the rear axle limits
+                braking to 17.2 m/s² (grip factor 0.85), where the whole-car ellipse allowed 20.8
+                m/s². The planner now checks each axle&apos;s ellipse, and the MPC bounds its
+                acceleration by what each axle has left after the corner&apos;s lateral force.
               </p>
             </article>
           </div>
@@ -484,7 +485,12 @@ export default function Page() {
           <li>
             <strong>The grip is assumed known.</strong> The planner races at 70% of the tires&apos;
             nominal grip and does not adapt. On a track with 30% less grip than nominal, 6 of 12
-            runs fail (three leave the track, three stall) and the others knock 20 to 35 cones.
+            runs fail (two leave the track, four stall) and the others knock 19 to 33 cones.
+          </li>
+          <li>
+            <strong>The evaluation tracks are not held out.</strong> Each run starts with no map,
+            but exploration weights, controller defaults and an estimation parameter were tuned on
+            these or overlapping tracks. Results on fresh tracks may be worse.
           </li>
           <li>
             <strong>The race strategy is tested as a method, not on a car.</strong> Its tire and
@@ -496,14 +502,15 @@ export default function Page() {
             did not bind.
           </li>
           <li>
-            <strong>33 runs show typical behavior, not rare failures.</strong> About one MPC command
-            in 100,000 reaches the QP solver&apos;s iteration limit and falls back to a safe
-            command, so far without a penalty.
+            <strong>33 baseline runs show typical behavior, not rare failures.</strong> About one
+            MPC command in 100,000 reaches the QP solver&apos;s iteration limit and falls back to a
+            safe command, so far without a penalty.
           </li>
           <li>
-            <strong>The localization filter is often overconfident while racing:</strong> its pose
-            NEES (normalized estimation error squared) reaches 6 against an ideal of 3, for a reason
-            not yet traced.
+            <strong>The localization filter can be overconfident while racing:</strong> in the
+            estimation bench its racing pose NEES (normalized estimation error squared) reaches 7.2
+            against an ideal of 3, probably because the map&apos;s covariance after lap 1 inherits
+            the odometry model&apos;s optimism.
           </li>
           <li>
             <strong>Compute times come from one machine</strong>, an Apple M4, measured with nothing
@@ -512,8 +519,7 @@ export default function Page() {
         </ul>
         <p className="project-source">
           Source: <SourceLink {...SOURCE} file="README.md" anchor="limitations" />; for the race
-          strategy,{" "}
-          <SourceLink {...STRATEGY_SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />.
+          strategy, <SourceLink {...SOURCE} file="docs/strategy.md" anchor="10-results-r1-r4" />.
         </p>
       </Section>
     </div>
