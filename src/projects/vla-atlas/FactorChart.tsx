@@ -74,11 +74,13 @@ export function FactorChart({ factors }: { factors: Factor[] }) {
           Each dot is the share of episodes that succeeded at that level; the bar through it is the
           Wilson 95% interval. The dashed line is the stock scene ({stock.label}, {pct(stock.rate)}
           ), drawn hollow. {factor.verdict} Source:{" "}
-          <SourceLink
-            repo="https://github.com/MatiiiBL/vla-atlas"
-            commit={RESULTS.source.commit}
-            file={`results/${factor.run}/analysis.json`}
-          />
+          {factor.uncommitted ?? (
+            <SourceLink
+              repo="https://github.com/MatiiiBL/vla-atlas"
+              commit={RESULTS.source.commit}
+              file={`results/${factor.run}/analysis.json`}
+            />
+          )}
           .
         </>
       }

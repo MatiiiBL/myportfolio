@@ -21,16 +21,22 @@ for (const colorScheme of ["dark", "light"] as const) {
   });
 }
 
-test("pending results read as pending, in words", async ({ page }) => {
+test("says in words that the camera effect is not confirmed", async ({ page }) => {
   await open(page);
-  await expect(page.locator(".project-stats")).toContainText("pending");
-  await expect(page.getByText(/pending/i).first()).toBeVisible();
+  await expect(page.locator(".project-stats")).toContainText("not confirmed");
+  // The Results section says it first; the run's plan entry repeats it.
+  await expect(
+    page.getByText("The pre-registered test did not confirm a camera effect").first(),
+  ).toBeVisible();
 });
 
-test("links the public repository and marks the fine-tune as scheduled", async ({ page }) => {
+test("links the public repository, marks the confirmation done and the fine-tune scheduled", async ({
+  page,
+}) => {
   await open(page);
   await expect(page.getByRole("link", { name: "Source on GitHub ↗" })).toHaveCount(1);
   await expect(page.locator('a[href*="MatiiiBL/vla-atlas"]').first()).toBeVisible();
+  await expect(page.getByText("Done", { exact: true })).toBeVisible();
   await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
 });
 

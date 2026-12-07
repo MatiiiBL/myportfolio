@@ -188,6 +188,9 @@ export const projects: Project[] = [
   // Research projects: the home page lists them under Research, with their status. Pending
   // results read "pending", never a number. Sources: vla-atlas README.md, PLAN.md and
   // docs/findings.html at 0cb46c6f681e8da84bf3398088ea730c81fc6371 (github.com/MatiiiBL/vla-atlas);
+  // its camera confirmation numbers from run camera2-7x20x2-fresh, analysis by scripts/analyse.py
+  // at 0cb46c6, results not yet committed to the repository (src/projects/vla-atlas/data/SOURCE.md;
+  // src/projects/vla-atlas/data.test.ts checks these strings against data/results.json);
   // motion-diffusion README.md at 63f1298670da92e93d25d08f0743dbcb706d0f1c.
   {
     slug: "vla-atlas",
@@ -198,24 +201,25 @@ export const projects: Project[] = [
       "I change one thing at a time about a scene in LIBERO, a simulated robot-manipulation " +
       "benchmark (camera, lighting, object color, whether the instruction names the color), and " +
       "measure how often SmolVLA, a small open vision-language-action policy, still completes " +
-      "the task. Runs are paired, and p-values are Holm-corrected for multiple comparisons. " +
-      "Lighting, color and naming the color show no effect that survives correction on 20 " +
-      "layouts; rotating the camera 30° looks harmful, and a confirmation run with its analysis " +
-      "fixed in advance is pending.",
+      "the task, with paired runs and Holm-corrected p-values. A confirmation run with its " +
+      "analysis fixed in advance did not confirm a camera effect (p = 0.117); secondary, " +
+      "exploratory tests found that turning the camera one way lowered success (p = 0.006) and " +
+      "the other way did not (p = 0.511). Lighting, color and naming the color show no effect " +
+      "that survives correction on 20 layouts.",
     stats: [
+      {
+        value: "p 0.117",
+        label: "camera trend, both directions, in a test fixed in advance: not confirmed",
+      },
+      {
+        value: "p 0.006",
+        label: "camera trend one way only, the other way p 0.511; secondary, exploratory",
+      },
       { value: "20", label: "starting layouts, the same at every level of a factor" },
-      {
-        value: "70→38%",
-        label: "success at 0° and 30° camera rotation; preliminary, confirmation pending",
-      },
-      {
-        value: "pending",
-        label: "camera confirmation run, 280 episodes, analysis fixed in advance",
-      },
     ],
     tags: ["Python", "PyTorch", "MuJoCo", "LIBERO", "SmolVLA", "three.js"],
     repo: gh("MatiiiBL/vla-atlas"),
-    research: { state: "pending", label: "Confirmation run pending" },
+    research: { state: "in-progress", label: "Camera effect not confirmed; fine-tune scheduled" },
     links: [],
     date: "Dec 2026",
   },
@@ -269,9 +273,10 @@ export const featured: Featured[] = [
     slug: "vla-atlas",
     kicker: "Robot learning · Python",
     pitch:
-      "Which scene changes break a vision-language-action policy: lighting, color and naming " +
-      "the color show nothing that survives correction, while a 30° camera rotation drops " +
-      "success from 70% to 38% (preliminary; confirmation run pending).",
+      "Which scene changes break a vision-language-action policy: a confirmation run fixed in " +
+      "advance did not confirm a camera effect (p = 0.117), though a secondary, exploratory test " +
+      "found that turning the camera one way hurts; lighting, color and naming the color show " +
+      "nothing that survives correction.",
     repo: gh("MatiiiBL/vla-atlas"),
   },
   {
