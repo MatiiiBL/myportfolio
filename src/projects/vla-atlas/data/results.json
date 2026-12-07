@@ -316,7 +316,7 @@
       "id": "camera-finetune",
       "title": "Fine-tune for camera robustness",
       "status": "scheduled",
-      "description": "Scheduled. Continue fine-tuning SmolVLA's action expert (about 100M parameters) on LIBERO-Spatial's 500 demos re-rendered with the camera orbited by up to ±35°, then evaluate stock against fine-tuned with the unchanged sweep on unused layouts and seeds. Training the night of Mon Dec 7, evaluation the night of Tue Dec 8; it fits in about 7.5 GB of the Mac's 16 GB. Design and analysis fixed in advance. No results yet."
+      "description": "Scheduled. Continue fine-tuning SmolVLA's action expert and state projection (97.5M of the checkpoint's 604.9M parameters; the rest stays frozen) on LIBERO-Spatial's 500 demos re-rendered with the camera orbited by up to ±35°, then evaluate stock against fine-tuned with the unchanged sweep on unused layouts and seeds. Training the night of Mon Dec 7, evaluation the night of Tue Dec 8; it fits in about 7.5 GB of the Mac's 16 GB. Design and analysis fixed in advance. No results yet."
     }
   ]
 }

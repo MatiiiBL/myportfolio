@@ -26,6 +26,19 @@ over initial states, rounded from `analysis.json` (so the pooled wording interva
 states; `pHolm` is Holm-adjusted within the run's table. The level without `deltaPts` is the
 stock level.
 
+## Numbers in the page text
+
+- SmolVLA "about 450M parameters as published": README.md:25-26 and PLAN.md:12-13 at
+  `0cb46c6` ("about 450M parameters", SmolVLA's published size).
+- The LIBERO checkpoint "counts 604.9M parameters": PLAN.md:258 on branch
+  `MatiiiBL/camera-robust-finetune` at `f29cea0d6bf24d60c31e15158cdbd9d278158991`, in the
+  fine-tuning settings for `HuggingFaceVLA/smolvla_libero` ("vision encoder and language model
+  frozen: 97.5M of 604.9M parameters"). The same line is the source of the 97.5M trained
+  parameters (action expert and state projection) in `pending[camera-finetune]`.
+- The viewer "is not hosted": README.md:593 at `0cb46c6` (its data is exported into
+  `viewer/public/data/`, not committed); the color run's replay is unchecked in a browser at
+  README.md:271-274.
+
 ## Updating
 
 Final numbers drop in by editing `results.json`: add a factor (or levels) and change or remove
