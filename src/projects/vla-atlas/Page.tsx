@@ -22,7 +22,7 @@ import {
 
 const { factors, pending, task, source } = RESULTS;
 const REPO = "https://github.com/MatiiiBL/vla-atlas";
-// Branch MatiiiBL/camera-robust-finetune, named in data/SOURCE.md: its PLAN.md:258 counts the
+// Branch MatiiiBL/camera-robust-finetune, named in data/SOURCE.md: its PLAN.md:257-258 counts the
 // checkpoint's parameters.
 const FINETUNE_COMMIT = "f29cea0d6bf24d60c31e15158cdbd9d278158991";
 const STATUS_LABEL = { pending: "Pending", scheduled: "Scheduled", done: "Done" } as const;
@@ -146,11 +146,11 @@ export default function Page() {
             hosted.
           </p>
           <p>
-            The policy is SmolVLA, a small open VLA (about 450M parameters as published), in its
-            fine-tune for LIBERO, a simulated robot-manipulation benchmark; that checkpoint counts
-            604.9M parameters. It runs in PyTorch on an Apple M4 MacBook Air with 16 GB. The task is{" "}
-            {task}. So far, lighting, color and naming the color in the instruction show no effect
-            that survives correction for multiple comparisons on 20 layouts.
+            The policy is SmolVLA, a small open VLA, in its fine-tune for LIBERO, a simulated
+            robot-manipulation benchmark; that checkpoint counts 604.9M parameters. It runs in
+            PyTorch on an Apple M4 MacBook Air with 16 GB. The task is {task}. So far, lighting,
+            color and naming the color in the instruction show no effect that survives correction
+            for multiple comparisons on 20 layouts.
             {camera && cam && camLast && (
               <>
                 {" "}
@@ -167,8 +167,8 @@ export default function Page() {
           <SourceLink repo={REPO} commit={source.commit} file="PLAN.md" />,{" "}
           <SourceLink repo={REPO} commit={source.commit} file="docs/findings.html" />; the
           checkpoint&apos;s parameter count from{" "}
-          <SourceLink repo={REPO} commit={FINETUNE_COMMIT} file="PLAN.md" line={258}>
-            PLAN.md:258
+          <SourceLink repo={REPO} commit={FINETUNE_COMMIT} file="PLAN.md" line={[257, 258]}>
+            PLAN.md:257-258
           </SourceLink>{" "}
           on the fine-tuning branch.
         </p>
@@ -253,9 +253,9 @@ export default function Page() {
               against levels, and a 3D replay beside the policy&apos;s own video and actions on one
               timeline. A scene packer (meshoptimizer) shrinks a scene from 23.1 MB to 0.92 MB. It
               runs locally and is not hosted: the data it reads is exported into{" "}
-              <code>viewer/public/data/</code>, which is not committed. The color run&apos;s replay
-              builds but has not been checked in a browser. Source:{" "}
-              <code>README.md:38-53, 271-274, 593</code>.
+              <code>viewer/public/data/</code>, which is not committed. Its recoloring of the bowl
+              builds but was not checked in a browser with the data of <code>colour1-5x4</code>, the
+              first, 20-episode color run. Source: <code>README.md:38-53, 271-274, 593</code>.
             </p>
           </article>
         </div>
