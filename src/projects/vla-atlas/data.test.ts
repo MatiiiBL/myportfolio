@@ -88,11 +88,13 @@ describe("the vla-atlas results", () => {
     expect(project?.stats[0].label).toMatch(/not confirmed/);
     expect(project?.stats[1].value).toBe(`p ${pText(pos?.p ?? 0)}`);
     expect(project?.stats[1].label).toContain(`p ${pText(neg?.p ?? 0)}`);
-    expect(project?.stats[1].label).toMatch(/secondary, exploratory/);
+    expect(project?.stats[1].label).toMatch(/secondary, exploratory, uncorrected/);
     expect(project?.summary).toContain(`did not confirm a camera effect (p = ${p})`);
-    expect(project?.summary).toContain(`(p = ${pText(pos?.p ?? 0)})`);
-    expect(project?.summary).toContain(`(p = ${pText(neg?.p ?? 0)})`);
+    expect(project?.summary).toContain(`(p = ${pText(pos?.p ?? 0)}, uncorrected)`);
+    expect(project?.summary).toContain(`(p = ${pText(neg?.p ?? 0)}, uncorrected)`);
+    expect(project?.summary).not.toMatch(/Holm-corrected p-values/);
     expect(pitch).toContain(`did not confirm a camera effect (p = ${p})`);
+    expect(pitch).toContain(`(p = ${pText(pos?.p ?? 0)}, uncorrected)`);
     expect(project?.research?.label).toMatch(/not confirmed/);
   });
 

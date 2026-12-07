@@ -163,8 +163,8 @@ function Secondary({ factor }: { factor: Factor }) {
         ))}
         {directionTrends && (
           <p>
-            These two p-values are not corrected for testing both directions; analyse.py reports no
-            Holm value for them.
+            These two p-values are uncorrected. The plan asked for Holm correction within this
+            table, but analyse.py reports no Holm value for the two direction trends.
           </p>
         )}
       </div>
@@ -293,11 +293,11 @@ function CameraSummary() {
       {positive && negative && (
         <>
           {" "}
-          In secondary, exploratory tests the direction mattered: turning the camera
+          In that run&apos;s secondary, exploratory tests the direction mattered: turning the camera
           counter-clockwise seen from above, the way the first run turned it, lowered success (trend
-          p = {pText(positive.p)}), and turning it clockwise did not (p = {pText(negative.p)}). The
-          plan names a confound for comparing directions: at −30° a cabinet covers more of the
-          table.
+          p = {pText(positive.p)}, uncorrected), and turning it clockwise did not (p ={" "}
+          {pText(negative.p)}, uncorrected). The plan names a confound for comparing directions: at
+          −30° a cabinet covers more of the table.
         </>
       )}{" "}
       Stock success also differed between the two runs: {pct(stock1.rate)} and {pct(stock2.rate)},
@@ -440,7 +440,8 @@ export default function Page() {
             <strong>The camera effect is not confirmed.</strong> The pre-registered test gave p ={" "}
             {camera2?.trend ? pText(camera2.trend.p) : "–"}. The first run&apos;s trend (p ={" "}
             {camera1?.trend ? pText(camera1.trend.p) : "–"}) used a test chosen after seeing the
-            data, and the direction effect comes from secondary tests, so both are exploratory.
+            data, and the difference between directions comes from secondary tests, so both are
+            exploratory.
           </li>
           <li>
             <strong>A confound at −30°.</strong> There the cabinet covers more of the table, so a

@@ -24,9 +24,9 @@ for (const colorScheme of ["dark", "light"] as const) {
 test("says in words that the camera effect is not confirmed", async ({ page }) => {
   await open(page);
   await expect(page.locator(".project-stats")).toContainText("not confirmed");
-  // The Results section says it first; the run's plan entry repeats it.
+  // The camera2 results block, with its p-value; the run's plan entry says it without one.
   await expect(
-    page.getByText("The pre-registered test did not confirm a camera effect").first(),
+    page.getByText("The pre-registered test did not confirm a camera effect (p = 0.117)."),
   ).toBeVisible();
 });
 

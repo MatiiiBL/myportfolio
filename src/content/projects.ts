@@ -201,11 +201,11 @@ export const projects: Project[] = [
       "I change one thing at a time about a scene in LIBERO, a simulated robot-manipulation " +
       "benchmark (camera, lighting, object color, whether the instruction names the color), and " +
       "measure how often SmolVLA, a small open vision-language-action policy, still completes " +
-      "the task, with paired runs and Holm-corrected p-values. A confirmation run with its " +
-      "analysis fixed in advance did not confirm a camera effect (p = 0.117); secondary, " +
-      "exploratory tests found that turning the camera one way lowered success (p = 0.006) and " +
-      "the other way did not (p = 0.511). Lighting, color and naming the color show no effect " +
-      "that survives correction on 20 layouts.",
+      "the task, in paired runs on the same starting layouts and seeds. A confirmation run with " +
+      "its analysis fixed in advance did not confirm a camera effect (p = 0.117); in that run, " +
+      "secondary, exploratory tests found that turning the camera one way lowered success " +
+      "(p = 0.006, uncorrected) and the other way did not (p = 0.511, uncorrected). Lighting, " +
+      "color and naming the color show no effect that survives Holm correction on 20 layouts.",
     stats: [
       {
         value: "p 0.117",
@@ -213,7 +213,8 @@ export const projects: Project[] = [
       },
       {
         value: "p 0.006",
-        label: "camera trend one way only, the other way p 0.511; secondary, exploratory",
+        label:
+          "camera trend one way only, the other way p 0.511; secondary, exploratory, uncorrected",
       },
       { value: "20", label: "starting layouts, the same at every level of a factor" },
     ],
@@ -274,9 +275,9 @@ export const featured: Featured[] = [
     kicker: "Robot learning · Python",
     pitch:
       "Which scene changes break a vision-language-action policy: a confirmation run fixed in " +
-      "advance did not confirm a camera effect (p = 0.117), though a secondary, exploratory test " +
-      "found that turning the camera one way hurts; lighting, color and naming the color show " +
-      "nothing that survives correction.",
+      "advance did not confirm a camera effect (p = 0.117), though in that run a secondary, " +
+      "exploratory test found success fell when the camera turned one way (p = 0.006, " +
+      "uncorrected); lighting, color and naming the color show nothing that survives correction.",
     repo: gh("MatiiiBL/vla-atlas"),
   },
   {
