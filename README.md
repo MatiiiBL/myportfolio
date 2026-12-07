@@ -17,8 +17,10 @@ measured results, every number taken from the project's own repository.
 
 It is a React 19 and TypeScript app built with Vite. Every page is prerendered to static HTML at
 build time, so it loads fast, reads without JavaScript and links straight to any page; the
-browser then hydrates it for the interactive parts. There are no analytics, cookies or
-third-party requests, and the fonts are self-hosted.
+browser then hydrates it for the interactive parts. There are no analytics or cookies, and the
+fonts are self-hosted. The site makes no third-party requests, with one exception: the Apex 3D
+replay demo (`public/demos/apex-replay/`, copied from the apex-driverless repository) loads
+three.js 0.160.0 and its OrbitControls add-on from the jsDelivr CDN.
 
 Stack: React 19, React Router 7, TypeScript, Vite; d3-scale and d3-shape for the charts; Vitest and Testing Library for unit tests; Playwright with axe-core for end-to-end and accessibility tests; ESLint and Prettier. Deployed to GitHub Pages by GitHub Actions (see [Deploy](#deploy)).
 

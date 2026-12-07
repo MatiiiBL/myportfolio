@@ -1,6 +1,8 @@
 import type { Featured, MinorProject, Project } from "./types";
 
 const gh = (repo: string) => `https://github.com/${repo}`;
+/** The Apex repository's files at the commit its page's numbers come from. */
+const APEX_AT_SOURCE = `${gh("MatiiiBL/apex-driverless")}/blob/2ef8c682f98b0a800d959c146f940d89d7917429`;
 
 // Flagship projects, in the order the home page shows them. Every number is from the project's
 // README or committed results (docs/site.md lists the sources).
@@ -33,23 +35,23 @@ export const projects: Project[] = [
     kicker: "Robotics · C++20",
     tagline: "An autonomous Formula Student Driverless stack, and the simulator it races in.",
     summary:
-      "In simulation, on a track it has never seen, lap 1 maps the cones with LiDAR, camera and " +
-      "EKF-SLAM; laps " +
-      "2–10 race a minimum-curvature raceline with model predictive control. Every algorithm is " +
-      "written from scratch, down to the QP solvers.",
+      "In simulation, starting with no map of the track, lap 1 maps the cones with LiDAR, camera " +
+      "and EKF-SLAM; laps 2–10 race a minimum-curvature raceline with model predictive control. " +
+      "Every algorithm is written from scratch, down to the QP solvers.",
     stats: [
-      { value: "33/33", label: "simulated ten-lap runs on unseen tracks, no cone hit" },
-      { value: "1.4 cm", label: "median cone-map error after lap 1" },
-      { value: "341 µs", label: "MPC p99 on one core (budget 2 ms)" },
-    ],
-    tags: ["C++20", "EKF-SLAM", "MPC", "Eigen", "CMake", "507 tests"],
-    repo: gh("MatiiiBL/apex-driverless"),
-    links: [
-      { label: "Design", href: `${gh("MatiiiBL/apex-driverless")}/blob/main/docs/design.md` },
       {
-        label: "Evaluation",
-        href: `${gh("MatiiiBL/apex-driverless")}/blob/main/docs/evaluation.md`,
+        value: "33/33",
+        label: "simulated ten-lap runs, no cone hit, on 11 fixed tracks also used in development",
       },
+      { value: "1.4 cm", label: "median cone-map error after lap 1" },
+      { value: "358 µs", label: "MPC p99 on one core (budget 2 ms)" },
+    ],
+    tags: ["C++20", "EKF-SLAM", "MPC", "Eigen", "CMake", "582 tests"],
+    repo: gh("MatiiiBL/apex-driverless"),
+    // The docs at the commit the page's numbers come from (src/projects/apex/data/SOURCE.md).
+    links: [
+      { label: "Design", href: `${APEX_AT_SOURCE}/docs/design.md` },
+      { label: "Evaluation", href: `${APEX_AT_SOURCE}/docs/evaluation.md` },
     ],
     date: "Nov 2026",
   },
@@ -94,7 +96,7 @@ export const projects: Project[] = [
       { value: "3.8×", label: "smaller weights than f32 with Q8_0 (538 → 143 MB)" },
       { value: "3", label: "sanitizers in CI: ASan, UBSan, TSan" },
     ],
-    tags: ["C++20", "safetensors", "bf16", "Q8_0", "doctest"],
+    tags: ["C++20", "bf16 · Q8_0", "Speculative decoding", "Paged KV cache", "doctest"],
     repo: gh("MatiiiBL/LLM-inference-engine"),
     links: [
       {
@@ -186,6 +188,9 @@ export const projects: Project[] = [
   // Research projects: the home page lists them under Research, with their status. Pending
   // results read "pending", never a number. Sources: vla-atlas README.md, PLAN.md and
   // docs/findings.html at 0cb46c6f681e8da84bf3398088ea730c81fc6371 (github.com/MatiiiBL/vla-atlas);
+  // its camera confirmation numbers from run camera2-7x20x2-fresh, analysis by scripts/analyse.py
+  // at 0cb46c6, results not yet committed to the repository (src/projects/vla-atlas/data/SOURCE.md;
+  // src/projects/vla-atlas/data.test.ts checks these strings against data/results.json);
   // motion-diffusion README.md at 63f1298670da92e93d25d08f0743dbcb706d0f1c.
   {
     slug: "vla-atlas",
@@ -196,24 +201,26 @@ export const projects: Project[] = [
       "I change one thing at a time about a scene in LIBERO, a simulated robot-manipulation " +
       "benchmark (camera, lighting, object color, whether the instruction names the color), and " +
       "measure how often SmolVLA, a small open vision-language-action policy, still completes " +
-      "the task. Runs are paired, and p-values are Holm-corrected for multiple comparisons. " +
-      "Lighting, color and naming the color show no effect that survives correction on 20 " +
-      "layouts; rotating the camera 30° looks harmful, and a confirmation run with its analysis " +
-      "fixed in advance is pending.",
+      "the task, in paired runs on the same starting layouts and seeds. A confirmation run with " +
+      "its analysis fixed in advance did not confirm a camera effect (p = 0.117); in that run, " +
+      "secondary, exploratory tests found that turning the camera one way lowered success " +
+      "(p = 0.006, uncorrected) and the other way did not (p = 0.511, uncorrected). Lighting, " +
+      "color and naming the color show no effect that survives Holm correction on 20 layouts.",
     stats: [
+      {
+        value: "p 0.117",
+        label: "camera trend, both directions, in a test fixed in advance: not confirmed",
+      },
+      {
+        value: "p 0.006",
+        label:
+          "camera trend one way only, the other way p 0.511; secondary, exploratory, uncorrected",
+      },
       { value: "20", label: "starting layouts, the same at every level of a factor" },
-      {
-        value: "70→38%",
-        label: "success at 0° and 30° camera rotation; preliminary, confirmation pending",
-      },
-      {
-        value: "pending",
-        label: "camera confirmation run, 280 episodes, analysis fixed in advance",
-      },
     ],
     tags: ["Python", "PyTorch", "MuJoCo", "LIBERO", "SmolVLA", "three.js"],
     repo: gh("MatiiiBL/vla-atlas"),
-    research: { state: "pending", label: "Confirmation run pending" },
+    research: { state: "in-progress", label: "Camera effect not confirmed; fine-tune scheduled" },
     links: [],
     date: "Dec 2026",
   },
@@ -255,9 +262,10 @@ export const featured: Featured[] = [
     slug: "apex",
     kicker: "Robotics · C++20",
     pitch:
-      "A Formula Student Driverless stack written from scratch: SLAM with an extended Kalman " +
-      "filter maps the cones on lap 1, model predictive control races laps 2–10, and 33 of 33 " +
-      "simulated runs on unseen tracks hit no cone.",
+      "A Formula Student Driverless stack written from scratch: starting with no map, SLAM with " +
+      "an extended Kalman filter maps the cones on lap 1, model predictive control races laps " +
+      "2–10, and 33 of 33 simulated runs on 11 fixed tracks hit no cone (the same tracks were " +
+      "used during development).",
     repo: gh("MatiiiBL/apex-driverless"),
     extra: { label: "Watch a 3D replay", href: "demos/apex-replay/" },
   },
@@ -266,9 +274,10 @@ export const featured: Featured[] = [
     slug: "vla-atlas",
     kicker: "Robot learning · Python",
     pitch:
-      "Which scene changes break a vision-language-action policy: lighting, color and naming " +
-      "the color show nothing that survives correction, while a 30° camera rotation drops " +
-      "success from 70% to 38% (preliminary; confirmation run pending).",
+      "Which scene changes break a vision-language-action policy: a confirmation run fixed in " +
+      "advance did not confirm a camera effect (p = 0.117), though in that run a secondary, " +
+      "exploratory test found success fell when the camera turned one way (p = 0.006, " +
+      "uncorrected); lighting, color and naming the color show nothing that survives correction.",
     repo: gh("MatiiiBL/vla-atlas"),
   },
   {

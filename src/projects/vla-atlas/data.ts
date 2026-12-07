@@ -1,8 +1,9 @@
 import raw from "./data/results.json";
 
 // The vla-atlas results, typed and checked. Every number on the page comes from data/results.json
-// (see data/SOURCE.md), so final results drop in by editing that file. parseResults throws on a
-// malformed file, so a bad edit fails the unit tests and the build instead of shipping.
+// (see data/SOURCE.md), so final results drop in by editing that file; the camera confirmation
+// run is written into it from its analysis.json by scripts/vla-atlas-import.ts. parseResults
+// throws on a malformed file, so a bad edit fails the unit tests and the build instead of shipping.
 
 export interface Level {
   label: string;
@@ -26,6 +27,24 @@ export interface Trend {
   layoutsFlat?: number;
   /** True when the test was chosen after seeing the data. */
   posthoc?: boolean;
+  /** True when the test is the primary one, fixed in advance in PLAN.md before the run. */
+  preregistered?: boolean;
+}
+
+/** A secondary trend over one direction of an ordered factor (the camera turned one way). */
+export interface DirectionTrend extends Trend {
+  direction: "positive" | "negative";
+  label: string;
+}
+
+/** A secondary comparison of a level with its mirror image: `b` (+θ) against `a` (−θ). */
+export interface MirrorPair {
+  a: string;
+  b: string;
+  deltaPts: number;
+  deltaCi: [number, number];
+  p: number;
+  pHolm: number;
 }
 
 export interface Factor {
@@ -41,6 +60,16 @@ export interface Factor {
   replication?: { run: string; runCommit: string; episodes: number; levels: Level[] };
   pooledSaidVsUnsaid?: { deltaPts: number; deltaCi: [number, number]; p: number };
   earlierRun?: { run: string; episodes: number; layouts: number; seeds: number; note: string };
+  /** Secondary trends of each direction alone, uncorrected (analyse.py gives no Holm value). */
+  directionTrends?: DirectionTrend[];
+  mirror?: MirrorPair[];
+  /** Set on a confirmation run: the factor it checks and whether the rule fixed in advance held. */
+  confirmation?: { of: string; confirmed: boolean };
+  /**
+   * Set while the run's results are not committed to the repository: the citation to show in
+   * place of a link to results/<run>/analysis.json, which does not exist at the source commit.
+   */
+  uncommitted?: string;
   verdict: string;
 }
 
@@ -135,23 +164,27 @@ function levels(v: unknown, path: string): Level[] {
   return list;
 }
 
+function trendOf(x: unknown, p: string, layouts: number): Trend {
+  const t = obj(x, p);
+  const trend: Trend = {
+    p: prob(t.p, `${p}.p`),
+    layoutsFalling: opt(t, "layoutsFalling", count, p),
+    layoutsRising: opt(t, "layoutsRising", count, p),
+    layoutsFlat: opt(t, "layoutsFlat", count, p),
+    posthoc: t.posthoc === undefined ? undefined : t.posthoc === true,
+    preregistered: t.preregistered === undefined ? undefined : t.preregistered === true,
+  };
+  if (trend.posthoc && trend.preregistered) fail(p, "cannot be both posthoc and preregistered");
+  const { layoutsFalling: f, layoutsRising: r, layoutsFlat: z } = trend;
+  if (f !== undefined && r !== undefined && z !== undefined && f + r + z !== layouts)
+    fail(p, "must count every layout once (falling + rising + flat = layouts)");
+  return trend;
+}
+
 function factor(v: unknown, path: string): Factor {
   const o = obj(v, path);
-  const trend = opt(
-    o,
-    "trend",
-    (x, p) => {
-      const t = obj(x, p);
-      return {
-        p: prob(t.p, `${p}.p`),
-        layoutsFalling: opt(t, "layoutsFalling", count, p),
-        layoutsRising: opt(t, "layoutsRising", count, p),
-        layoutsFlat: opt(t, "layoutsFlat", count, p),
-        posthoc: t.posthoc === undefined ? undefined : t.posthoc === true,
-      };
-    },
-    path,
-  );
+  const layouts = count(o.layouts, `${path}.layouts`);
+  const trend = opt(o, "trend", (x, p) => trendOf(x, p, layouts), path);
   const replication = opt(
     o,
     "replication",
@@ -194,19 +227,73 @@ function factor(v: unknown, path: string): Factor {
     },
     path,
   );
+  const levelList = levels(o.levels, `${path}.levels`);
+  const labels = new Set(levelList.map((l) => l.label));
+  const directionTrends = opt(
+    o,
+    "directionTrends",
+    (x, p) =>
+      arr(x, p).map((d, i): DirectionTrend => {
+        const q = `${p}[${i}]`;
+        const t = obj(d, q);
+        if (t.direction !== "positive" && t.direction !== "negative")
+          fail(`${q}.direction`, 'must be "positive" or "negative"');
+        return {
+          ...trendOf(d, q, layouts),
+          direction: t.direction,
+          label: str(t.label, `${q}.label`),
+        };
+      }),
+    path,
+  );
+  const mirror = opt(
+    o,
+    "mirror",
+    (x, p) =>
+      arr(x, p).map((m, i): MirrorPair => {
+        const q = `${p}[${i}]`;
+        const r = obj(m, q);
+        const a = str(r.a, `${q}.a`);
+        const b = str(r.b, `${q}.b`);
+        if (!labels.has(a) || !labels.has(b)) fail(q, "must compare two levels of the table");
+        return {
+          a,
+          b,
+          deltaPts: num(r.deltaPts, `${q}.deltaPts`),
+          deltaCi: interval(r.deltaCi, `${q}.deltaCi`, num),
+          p: prob(r.p, `${q}.p`),
+          pHolm: prob(r.pHolm, `${q}.pHolm`),
+        };
+      }),
+    path,
+  );
+  const confirmation = opt(
+    o,
+    "confirmation",
+    (x, p) => {
+      const c = obj(x, p);
+      if (typeof c.confirmed !== "boolean") fail(`${p}.confirmed`, "must be true or false");
+      return { of: str(c.of, `${p}.of`), confirmed: c.confirmed };
+    },
+    path,
+  );
   return {
     id: str(o.id, `${path}.id`),
     name: str(o.name, `${path}.name`),
     run: str(o.run, `${path}.run`),
     runCommit: str(o.runCommit, `${path}.runCommit`),
     episodes: count(o.episodes, `${path}.episodes`),
-    layouts: count(o.layouts, `${path}.layouts`),
+    layouts,
     seeds: count(o.seeds, `${path}.seeds`),
-    levels: levels(o.levels, `${path}.levels`),
+    levels: levelList,
     trend,
     replication,
     pooledSaidVsUnsaid,
     earlierRun,
+    directionTrends,
+    mirror,
+    confirmation,
+    uncommitted: opt(o, "uncommitted", str, path),
     verdict: str(o.verdict, `${path}.verdict`),
   };
 }
@@ -236,6 +323,10 @@ export function parseResults(input: unknown): Results {
   const factors = arr(o.factors, "factors").map((x, i) => factor(x, `factors[${i}]`));
   if (new Set(factors.map((f) => f.id)).size !== factors.length)
     fail("factors", "ids must be unique");
+  factors.forEach((f, i) => {
+    if (f.confirmation && !factors.some((g) => g.id === f.confirmation?.of && g !== f))
+      fail(`factors[${i}].confirmation.of`, "must name another factor");
+  });
   const pending = arr(o.pending, "pending").map((x, i) => pendingItem(x, `pending[${i}]`));
   return {
     source: {
@@ -260,10 +351,20 @@ export function stockLevel(levels: Level[]): Level {
   return stock;
 }
 
-export const pct = (v: number) => `${Math.round(v * 100)}%`;
+/**
+ * A rate as a whole percentage, rounded the way the repository's Python tables round it: an exact
+ * half goes to the even neighbour (21 of 40 is 52%, 15 of 40 is 38%), anything else to the nearest.
+ */
+export const pct = (v: number) => {
+  const x = v * 100;
+  const lo = Math.floor(x);
+  return `${x - lo === 0.5 ? (lo % 2 === 0 ? lo : lo + 1) : Math.round(x)}%`;
+};
 export const ciText = ([lo, hi]: [number, number]) =>
   `${Math.round(lo * 100)}–${Math.round(hi * 100)}%`;
 const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : "0");
 export const ptsText = (v: number) => `${signed(v)} pts`;
 export const deltaCiText = ([lo, hi]: [number, number]) => `${signed(lo)} to ${signed(hi)}`;
-export const pText = (v: number) => (v >= 0.995 ? "1" : v < 0.1 ? v.toFixed(3) : v.toFixed(2));
+/** A p-value to three decimals, or four below 0.001 (0.0007), and "1" at the top. */
+export const pText = (v: number) =>
+  v >= 0.9995 ? "1" : v < 0.0001 ? "< 0.0001" : v < 0.001 ? v.toFixed(4) : v.toFixed(3);

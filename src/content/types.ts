@@ -46,7 +46,7 @@ export interface Project {
 /** Where a research project stands. The badge shows `label` as text, never color alone. */
 export interface ResearchStatus {
   state: "pending" | "in-progress" | "done";
-  /** The badge text: "Confirmation run pending". */
+  /** The badge text, e.g. "Training scheduled Dec 9". */
   label: string;
 }
 

@@ -1,0 +1,109 @@
+{
+  "s1": [
+    {
+      "track": "mixed",
+      "noStrategy": {
+        "totalS": 260.98,
+        "energyWh": 1293.7,
+        "maxTyreC": 47.9
+      },
+      "constant": {
+        "totalS": 290.62,
+        "energyWh": 1042.0,
+        "maxTyreC": 39.8,
+        "gripFactors": [0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
+      },
+      "plan": {
+        "totalS": 277.59,
+        "energyWh": 1145.5,
+        "maxTyreC": 43.3,
+        "gripFactors": [0.55, 0.55, 0.6, 0.6, 0.6, 0.65, 0.65, 0.65, 0.65]
+      }
+    },
+    {
+      "track": "technical",
+      "noStrategy": {
+        "totalS": 235.79,
+        "energyWh": 856.2,
+        "maxTyreC": 43.3
+      },
+      "constant": {
+        "totalS": 261.48,
+        "energyWh": 695.8,
+        "maxTyreC": 36.9,
+        "gripFactors": [0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
+      },
+      "plan": {
+        "totalS": 253.14,
+        "energyWh": 743.7,
+        "maxTyreC": 38.9,
+        "gripFactors": [0.55, 0.55, 0.55, 0.6, 0.6, 0.6, 0.6, 0.65, 0.65]
+      }
+    },
+    {
+      "track": "flowing",
+      "noStrategy": {
+        "totalS": 257.47,
+        "energyWh": 1532.1,
+        "maxTyreC": 50.0
+      },
+      "constant": {
+        "totalS": 286.94,
+        "energyWh": 1282.3,
+        "maxTyreC": 42.0,
+        "gripFactors": [0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55]
+      },
+      "plan": {
+        "totalS": 272.79,
+        "energyWh": 1397.7,
+        "maxTyreC": 45.9,
+        "gripFactors": [0.55, 0.55, 0.6, 0.6, 0.65, 0.65, 0.65, 0.65, 0.65]
+      }
+    }
+  ],
+  "s2": {
+    "budgetWh": 1035,
+    "powerCapKw": 40,
+    "regen": 1,
+    "constant": [
+      {
+        "seed": 1,
+        "totalS": 294.07,
+        "energyWh": 564.5
+      },
+      {
+        "seed": 2,
+        "totalS": 293.58,
+        "energyWh": 566.9
+      },
+      {
+        "seed": 3,
+        "totalS": 293.9,
+        "energyWh": 565.5
+      }
+    ],
+    "plan": [
+      {
+        "seed": 1,
+        "totalS": 285.87,
+        "energyWh": 596.7
+      },
+      {
+        "seed": 2,
+        "totalS": 285.41,
+        "energyWh": 599.1
+      },
+      {
+        "seed": 3,
+        "totalS": 285.71,
+        "energyWh": 597.7
+      }
+    ]
+  },
+  "mixedLaps": {
+    "noStrategy": [38.78, 25.29, 24.69, 24.66, 24.63, 24.6, 24.59, 24.58, 24.58, 24.58],
+    "constant": [38.78, 28.35, 27.98, 27.96, 27.94, 27.93, 27.92, 27.92, 27.92, 27.92],
+    "plan": [38.78, 28.35, 27.98, 26.74, 26.71, 26.69, 25.61, 25.57, 25.58, 25.57],
+    "planGripFactors": [0.55, 0.55, 0.6, 0.6, 0.6, 0.65, 0.65, 0.65, 0.65]
+  }
+}

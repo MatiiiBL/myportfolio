@@ -8,8 +8,11 @@ import "../../components/ProjectPage.css";
 import { projectPath } from "../../pages/meta";
 import { DecodeStep } from "./DecodeStep";
 import { ForwardPassDiagram } from "./ForwardPassDiagram";
+import { PagedKvDiagram } from "./PagedKvDiagram";
+import { PerfForest } from "./PerfForest";
 import { Q8Explorer } from "./Q8Explorer";
 import { SMOLLM2, kvBytesPerToken } from "./model";
+import { claim, pairsWon, perfRow, range } from "./perf";
 import results from "./data/results.json";
 
 // The minillm page body, inside ProjectLayout (docs/site.md, "Project pages"). Every number is
@@ -18,10 +21,14 @@ const SRC = {
   repo: "https://github.com/MatiiiBL/LLM-inference-engine",
   commit: "bb175958c4718f47f9609d5fa4c933b3a26eb255",
 } as const;
+// Speculative decoding, the paged KV cache and the 2026-12-06 paired run: the head of the public
+// branch MatiiiBL/inference-perf-on-spec, not yet merged into main (data/SOURCE.md).
+const BRANCH = { repo: SRC.repo, commit: "4097828b3a6f1533c4e8ab1658d47ef1d583d3e6" } as const;
 const MIB = 1024 * 1024;
 
 export default function Page() {
   const fullContext = (SMOLLM2.maxPositions * kvBytesPerToken(SMOLLM2)) / MIB;
+  const c = (config: string) => claim(perfRow(config));
   return (
     <div className="project-page">
       <Section id="overview" title="Overview">
@@ -44,6 +51,14 @@ export default function Page() {
             Q8_0, an 8-bit format with one f16 scale per 32 weights. Q8_0 takes 143 MB: 3.8× smaller
             than f32 (538 MB), and 1.9× smaller than the bf16 checkpoint (269 MB) that the engine
             loads by default.
+          </p>
+          <p>
+            On top of that forward pass I added speculative decoding, with an exact rejection rule
+            and two drafters, and a paged KV cache with copy-on-write forks and prefix caching, as
+            vLLM has. Then I reworked the attention kernel and measured what changed with 40 paired
+            trials per configuration. That work is on a public branch,{" "}
+            <code>MatiiiBL/inference-perf-on-spec</code>, not yet merged into main; the sections on
+            speculative decoding, the paged cache and speed quote it at commit <code>4097828</code>.
           </p>
         </div>
       </Section>
@@ -252,17 +267,352 @@ export default function Page() {
         </div>
       </Section>
 
+      <Section id="speculative" title="Speculative decoding" navLabel="Speculative">
+        <div className="project-prose">
+          <p>
+            A cheap drafter guesses the next k tokens (<code>--num-draft</code>, 1 to 31, default
+            4). The model then scores the last accepted token and all k guesses in one forward pass,
+            which returns a row of logits for each. A rejection rule walks the guesses in order:
+            guess d is kept with probability min(1, p(d) / q(d)), where p is the model&apos;s
+            distribution and q the drafter&apos;s. At the first rejection the step draws a
+            replacement from what is left, max(p − q, 0) renormalized; if every guess survives, the
+            model&apos;s last row gives one more token. So a step emits 1 to k + 1 tokens for one
+            pass over the weights. Rolling back rejected guesses is just a shorter cache length: the
+            next pass overwrites their positions.
+          </p>
+        </div>
+        <TableRegion label="The two drafters">
+          <table className="project-table">
+            <caption>The two drafters</caption>
+            <thead>
+              <tr>
+                <th scope="col">Drafter</th>
+                <th scope="col" className="project-text">
+                  How it guesses
+                </th>
+                <th scope="col">Extra memory</th>
+                <th scope="col">Draft passes per step</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <code>q8_0</code>
+                </th>
+                <td className="project-text">
+                  A Q8_0 copy of the loaded model drafts each guess. It keeps its own KV cache and
+                  rewinds it to the longest prefix it shares with the accepted text.
+                </td>
+                <td>143 MB</td>
+                <td>k</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>ngram</code>
+                </th>
+                <td className="project-text">
+                  Prompt lookup: finds the latest earlier occurrence of the context&apos;s last 3
+                  tokens (then 2, then 1) and proposes what followed it.
+                </td>
+                <td>none</td>
+                <td>0</td>
+              </tr>
+            </tbody>
+          </table>
+        </TableRegion>
+        <p className="project-source">
+          Source: <SourceLink {...BRANCH} file="README.md" anchor="speculative-decoding" />,{" "}
+          <SourceLink {...BRANCH} file="design/spec-decoding-and-paged-kv.md" line={[84, 280]} />.
+        </p>
+
+        <div className="project-prose">
+          <h3 className="project-subhead">Exact by construction, and tested</h3>
+          <p>
+            Whatever the drafter proposes, sampled output has exactly the distribution plain
+            sampling has: the rule emits each token with the model&apos;s own probability (Leviathan
+            et al., 2023), so a bad drafter costs speed, never quality. Chi-square tests against the
+            enumerated exact distribution pass in 9 drafter, filter and penalty configurations of
+            20,000 to 40,000 runs each, at a false-failure probability of 1e-6. Greedy output
+            matched plain greedy decoding, and PyTorch, on every oracle prompt for k ∈{" "}
+            {"{1, 2, 4, 8}"} with both drafters. One caveat is measured rather than assumed: the
+            verification pass sums in a different order than a one-token pass, so its logits differ
+            by up to 7.7e-5, and where the top two logits are within about 1e-4 it could pick the
+            other token. No test or benchmark run has hit such a case.
+          </p>
+          <p>
+            A review caught a subtler break. The draft model and the decoder seeded their random
+            generators alike, so a guess and the uniform number that tests it came from the same
+            draw, which breaks the independence the rule needs. The draft now seeds from
+            splitmix64(seed), and the committed test passes with a chi-square of 293.6 against a
+            critical value of 491.8.
+          </p>
+
+          <h3 className="project-subhead">Speed: not yet measured reliably</h3>
+          <p>
+            Acceptance is a count, not a timing, so the load on the machine does not change it. The
+            Q8_0 copy&apos;s guesses were accepted 81% to 100% of the time over three prompts
+            (prose, code and JSON), greedy or sampled, and k from 1 to 8; n-gram guesses on prose at
+            temperature 0.8, only 3% to 20% of the time. Whether that becomes speed is not settled.
+            The one committed sweep took the fastest of 3 rounds (greedy) or the median of 5
+            (sampled) on a loaded machine, with no confidence intervals, and its own notes call
+            differences under about 10% noise; the paired run further down did not re-measure it.
+            There are also structural reasons to expect small gains here: the draft is the model
+            itself, quantized, rather than a smaller model, and a pass over k + 1 tokens does k + 1
+            times the multiply-adds (about 0.13 billion per token), so on this CPU verifying k
+            guesses costs more than one decode pass.
+          </p>
+        </div>
+        <p className="project-source">
+          Source:{" "}
+          <SourceLink {...BRANCH} file="design/spec-decoding-and-paged-kv.md" line={[26, 48]} />{" "}
+          (summary),{" "}
+          <SourceLink {...BRANCH} file="design/spec-decoding-and-paged-kv.md" line={[217, 250]} />{" "}
+          (the logit difference),{" "}
+          <SourceLink {...BRANCH} file="bench/results/spec-paged-2026-12-06.md" line={[20, 48]} />{" "}
+          (method and noise),{" "}
+          <SourceLink {...BRANCH} file="bench/results/spec-paged-2026-12-06.md" line={[112, 187]} />{" "}
+          (acceptance).
+        </p>
+      </Section>
+
+      <Section id="paged-kv" title="Paged KV cache" navLabel="Paged KV">
+        <div className="project-prose">
+          <p>
+            The paged cache stores keys and values in fixed-size blocks drawn from one preallocated
+            pool, as vLLM does. The block size is a parameter; the README&apos;s example, and this
+            page, use 16 positions. Each sequence has a block table: position p lives in block
+            table[p / 16], slot p % 16, and one block id covers all 30 layers. A sequence holds
+            ⌈length / 16⌉ blocks instead of a reservation for the longest sequence it might become.
+            It is a library feature for now; the command-line tool keeps the contiguous cache.
+          </p>
+        </div>
+        <div className="project-how">
+          <Figure
+            title="Block tables, a fork and copy-on-write"
+            subtitle="block size 16 · A: 37 tokens · B = fork(A) + 5 tokens"
+            caption={
+              <>
+                The worked example of the design write-up. The two shared blocks are highlighted;
+                block 7 is the copy B made before its first write. Source:{" "}
+                <SourceLink
+                  {...BRANCH}
+                  file="design/spec-decoding-and-paged-kv.md"
+                  line={[348, 397]}
+                />
+                .
+              </>
+            }
+          >
+            <PagedKvDiagram />
+          </Figure>
+          <div className="project-decisions">
+            <article>
+              <h3>Shared by reference count</h3>
+              <p>
+                A block&apos;s reference count is the number of block-table entries that name it,
+                and the block is free at zero. <code>fork()</code> gives a new sequence its
+                parent&apos;s blocks, each with one more reference, and copies nothing. A block is
+                written only while its count is 1 and it is not in the prefix cache; otherwise the
+                write first copies it to a fresh block. Appends only write at the end, so only a
+                sequence&apos;s last, partly filled block ever needs that copy.
+              </p>
+            </article>
+            <article>
+              <h3>Prefix caching, matched token by token</h3>
+              <p>
+                When a pass commits, each full block is indexed under a hash of its parent
+                block&apos;s key and its own tokens. A new request walks its prompt a block at a
+                time and takes every block that matches, so those positions are not computed again.
+                The hash only finds candidates: the tokens and the parent are compared every time,
+                so a collision costs a comparison, never a wrong match. The match stops at least one
+                token short of the prompt, so the pass that produces the next token&apos;s logits
+                always runs. Freed blocks keep their contents until reused, and the free list is
+                first in, first out, so the blocks released longest ago are evicted first.
+              </p>
+            </article>
+            <article>
+              <h3>The same bits as the contiguous cache</h3>
+              <p>
+                Paged attention is the contiguous kernel with another source of keys: where
+                consecutive table entries name consecutive pool blocks, the keys are read in place
+                as one run. Every score is summed over the same keys in the same order, so a paged
+                pass returns the contiguous cache&apos;s logits bit for bit, at any thread count,
+                and the tests hold it to that.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <TableRegion label="KV memory of the paged cache">
+          <table className="project-table">
+            <caption>KV memory by block accounting, SmolLM2-135M (45 KiB per position)</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="project-text">
+                  Workload
+                </th>
+                <th scope="col">Paged, shared</th>
+                <th scope="col">Contiguous, exact length</th>
+                <th scope="col">Contiguous, 2,048 positions each</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" className="project-text">
+                  16 requests share a 512-token prompt; 32 more prompt tokens and 64 generated each
+                </th>
+                <td>
+                  <strong>90.0 MiB</strong>
+                </td>
+                <td>427.5 MiB</td>
+                <td>1,440.0 MiB</td>
+              </tr>
+              <tr>
+                <th scope="row" className="project-text">
+                  32 requests share a 300-token prompt; mixed lengths, 19,528 positions in all
+                </th>
+                <td>
+                  <strong>476.0 MiB</strong>
+                </td>
+                <td>858.2 MiB</td>
+                <td>2,880.0 MiB</td>
+              </tr>
+              <tr>
+                <th scope="row" className="project-text">
+                  8 samples fork one 256-token prompt; 128 generated each
+                </th>
+                <td>
+                  <strong>56.2 MiB</strong>
+                </td>
+                <td>135.0 MiB</td>
+                <td>720.0 MiB</td>
+              </tr>
+            </tbody>
+          </table>
+        </TableRegion>
+        <p className="project-source">
+          Block size 16; the first two rows share by prefix caching, the third by{" "}
+          <code>fork()</code>. These are counts of allocated blocks, not timings, so the
+          machine&apos;s load does not affect them. Without sharing, 32 sequences of 64 to 1,024
+          tokens waste 1.46% of their slots at block size 16, against 46.45% for contiguous caches
+          of 1,024 positions. Source:{" "}
+          <SourceLink {...BRANCH} file="bench/results/spec-paged-2026-12-06.md" line={[283, 394]} />
+          .
+        </p>
+        <div className="project-prose">
+          <p>
+            Speed is less settled. Decode on the paged cache showed no difference from the
+            contiguous cache at a short context, and a small overhead at long contexts is not ruled
+            out. A prefix-cache hit skips the cached positions&apos; work: in one run on the loaded
+            machine, a 144-token request with 128 positions cached reached its first token in 27.3
+            ms instead of 219.8 ms, with per-round ratios of 7.4× to 8.5× over 7 rounds. The paired
+            run below measured paged decode, base against new, but not prefix hits.
+          </p>
+        </div>
+        <p className="project-source">
+          Source:{" "}
+          <SourceLink {...BRANCH} file="bench/results/spec-paged-2026-12-06.md" line={[396, 424]} />
+          .
+        </p>
+      </Section>
+
+      <Section id="speed" title="Speed: what survived 40 paired trials" navLabel="Speed">
+        <div className="project-prose">
+          <p>
+            After the two features I reworked the attention kernel. Adjacent prefill rows now walk
+            the keys in pairs, sharing each K and V load. A row of 512 keys or more is split into
+            pieces of 256 keys whose partial results are folded in a fixed order, and the pieces run
+            on separate threads when a pass has fewer units of work than threads (split-K). The
+            paged cache hands the kernel one run per stretch of consecutive pool blocks. The same
+            build adds faster paths in the sampler and an opt-in bf16 KV cache.
+          </p>
+          <p>
+            To see which of these changes are real on a laptop that other jobs were using, I ran
+            each configuration as 40 pairs of trials, base build (<code>19c2c22</code>) against new
+            build (<code>b327e02</code>), half of them base first and half new first, one benchmark
+            at a time, on an Apple M4 (4 performance and 6 efficiency cores, 16 GB). A pair was
+            retried when the 1-minute load average was over 8; accepted pairs still ran at loads up
+            to 7.97, with medians of 3.7 to 5.7. A ratio below is the median of the 40 paired speed
+            ratios, with a bootstrap 95% confidence interval of that median in brackets; only an
+            interval that leaves out 1.0 counts as a difference. Pairing reduces the effect of the
+            load; it does not remove it.
+          </p>
+        </div>
+        <PerfForest />
+        <ul className="project-limits">
+          <li>
+            <strong>Attention prefill at 2,048 tokens is faster:</strong> {c("op_prefill_t1")} on 1
+            thread, {c("op_prefill_t10")} on 10.
+          </li>
+          <li>
+            <strong>Attention decode on 10 threads is faster:</strong> {c("op_decode_c1024_t10")} at
+            a 1,024-token context. At 4,096 the interval is wide and the result depended on which
+            build ran first, so it is a range: {range(perfRow("op_decode_c4096_t10"))}.
+          </li>
+          <li>
+            <strong>Attention decode on 1 thread is slightly faster:</strong>{" "}
+            {c("op_decode_c1024_t1")} at 1,024, {c("op_decode_c4096_t1")} at 4,096. Split-K does not
+            run on one thread, so this gain comes from other changes to the kernel.
+          </li>
+          <li>
+            <strong>Whole-model prefill of a 2,048-token prompt is faster:</strong>{" "}
+            {c("model_prefill_p2048_t1")} on 1 thread, {c("model_prefill_p2048_t4")} on 4.
+          </li>
+          <li>
+            <strong>
+              Whole-model decode after a 2,048-token prompt is faster on 4 threads and slower on 1:
+            </strong>{" "}
+            {c("model_decode_p2048_t4")} on 4, but {c("model_decode_p2048_t1")} on 1, where the new
+            build won only {pairsWon(perfRow("model_decode_p2048_t1"))} of 40 pairs. The 1-thread
+            loss is not explained yet: the attention op itself is faster on one thread, so the cause
+            may lie elsewhere in the decode path.
+          </li>
+          <li>
+            <strong>Paged decode is faster:</strong> {c("paged_bs16_p1024_t4")} at block size 16
+            after a 1,024-token prompt on 4 threads; the new build won all{" "}
+            {pairsWon(perfRow("paged_bs16_p1024_t4"))} pairs.
+          </li>
+          <li>
+            <strong>The control shows no measurable difference:</strong> decode after a 128-token
+            prompt on 4 threads, where split-K cannot engage, because it needs at least 512 keys.
+          </li>
+          <li>
+            <strong>The bf16 KV cache against the f32 one, both in the new build:</strong> this is
+            not base against new. Command-line decode after a 2,047-token prompt on 4 threads is{" "}
+            {c("cli_kvbf16_vs_f32_wq8_0_t4_ctx2048")} faster with Q8_0 weights and{" "}
+            {c("cli_kvbf16_vs_f32_wbf16_t4_ctx2048")} with bf16 weights.
+          </li>
+        </ul>
+        <p className="project-source">
+          Not re-measured in the paired run, so not shown: speculative decoding, Q8_0 weights base
+          against new, and cold or prefix-hit paged prefill. A first pass the same night took the
+          best of a few batches per build; the paired run supersedes it, and this page quotes none
+          of it. Source:{" "}
+          <SourceLink {...BRANCH} file="bench/results/perf-2026-12-06.md" line={[8, 86]} /> (results
+          and method), <SourceLink {...BRANCH} file="bench/results/perf-2026-12-06.md" line={138} />{" "}
+          (hardware), <SourceLink {...BRANCH} file="bench/results/night-2026-12-06/rigor" dir />.
+        </p>
+      </Section>
+
       <Section id="limits" title="Limits">
         <ul className="project-limits">
           <li>
-            <strong>One sequence at a time.</strong> There is no batching.
+            <strong>One sequence at a time.</strong> There is no batching. The paged cache, too,
+            runs one sequence per pass, with no scheduler and no preemption, and speculative
+            decoding runs on the model&apos;s own contiguous cache, not on the paged one.
           </li>
           <li>
             <strong>f32 compute throughout.</strong> bf16 and Q8_0 change how weights are stored,
-            not the arithmetic, and the KV cache stays f32:{" "}
+            not the arithmetic. The KV cache is f32 by default:{" "}
             {Math.round(kvBytesPerToken(SMOLLM2) / 1024)} KiB per token, {Math.round(fullContext)}{" "}
             MiB for SmolLM2&apos;s full {SMOLLM2.maxPositions.toLocaleString("en-US")}-token
-            context.
+            context. The branch adds an opt-in bf16 KV cache that halves it, at a mean KL divergence
+            of 1.0e-5 nats per position from f32 on arm64; the paged cache stays f32.
+          </li>
+          <li>
+            <strong>A draft the same size as the model.</strong> SmolLM2-135M is the only checkpoint
+            used so far, so the draft is a Q8_0 copy of the model itself, the worst case for
+            speculative decoding. SmolLM2-135M drafting for SmolLM2-360M is the next experiment.
           </li>
           <li>
             <strong>Llama-family checkpoints only.</strong> The config loader rejects RoPE scaling,
@@ -275,17 +625,22 @@ export default function Page() {
             because SSE2 has no cheap int8-to-float conversion.
           </li>
           <li>
-            <strong>No committed speed results.</strong> The benchmark runs in CI on every push, but
-            its results are not in the repository, so this page quotes none.{" "}
-            <Link to={projectPath("minillm-metal")}>minillm-metal</Link>, its GPU backend, measures
-            this engine, at this commit, as its CPU baseline.
+            <strong>Speed measured on one loaded laptop.</strong> The benchmark runs in CI on every
+            push, but the only committed speed results are the 2026-12-06 runs on a shared M4. The
+            1-thread decode slowdown above is unexplained, and speculative decoding&apos;s speed is
+            not measured reliably yet. <Link to={projectPath("minillm-metal")}>minillm-metal</Link>,
+            its GPU backend, measures this engine at the main-branch commit as its CPU baseline.
           </li>
         </ul>
         <p className="project-source">
           The README has no limitations section; these are from the engine&apos;s own headers and
-          kernel notes. Source: <SourceLink {...SRC} file="include/minillm/model.h" />,{" "}
+          kernel notes, and the design write-up&apos;s limitations. Source:{" "}
+          <SourceLink {...SRC} file="include/minillm/model.h" />,{" "}
           <SourceLink {...SRC} file="include/minillm/config.h" />,{" "}
-          <SourceLink {...SRC} file="src/ops/q8_0.cpp" />.
+          <SourceLink {...SRC} file="src/ops/q8_0.cpp" />,{" "}
+          <SourceLink {...BRANCH} file="README.md" line={[165, 175]} />,{" "}
+          <SourceLink {...BRANCH} file="design/spec-decoding-and-paged-kv.md" line={[1016, 1047]} />
+          .
         </p>
       </Section>
     </div>

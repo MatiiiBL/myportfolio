@@ -1,0 +1,43 @@
+/* The paired-run forest plot (PerfForest.tsx). Colors only through the tokens. */
+
+.mm-perf-group {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Row labels can cross a gridline or the line at 1.0 on a phone, so they get the panel halo. */
+.mm-perf-label {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.mm-perf-ci line {
+  stroke: var(--series-1);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.mm-perf-ci.is-muted line {
+  stroke: var(--text-3);
+}
+
+.mm-perf-open {
+  fill: var(--surface);
+  stroke: var(--text-3);
+  stroke-width: 2;
+}
+
+.mm-perf-note {
+  font-size: 11px;
+}
+
+.mm-perf-row {
+  transition: opacity 120ms var(--ease-out);
+}
+
+.mm-perf-row.is-dimmed {
+  opacity: 0.4;
+}

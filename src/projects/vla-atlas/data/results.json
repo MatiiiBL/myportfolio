@@ -17,8 +17,149 @@
   "task": "LIBERO-Spatial task 0: pick up the black bowl between the plate and the ramekin and place it on the plate",
   "factors": [
     {
-      "id": "camera",
-      "name": "Camera pose (orbit)",
+      "id": "camera2",
+      "name": "Camera pose (orbit), confirmation run, both directions",
+      "run": "camera2-7x20x2-fresh",
+      "runCommit": "0cb46c6",
+      "episodes": 280,
+      "layouts": 20,
+      "seeds": 2,
+      "levels": [
+        {
+          "label": "−30°",
+          "succeeded": 24,
+          "n": 40,
+          "rate": 0.6,
+          "ci": [0.445959, 0.736517],
+          "deltaPts": 7.5,
+          "deltaCi": [-12.5, 27.5],
+          "p": 0.613281,
+          "pHolm": 1.0
+        },
+        {
+          "label": "−20°",
+          "succeeded": 27,
+          "n": 40,
+          "rate": 0.675,
+          "ci": [0.520177, 0.799155],
+          "deltaPts": 15.0,
+          "deltaCi": [2.5, 27.5],
+          "p": 0.070313,
+          "pHolm": 0.28125
+        },
+        {
+          "label": "−10°",
+          "succeeded": 27,
+          "n": 40,
+          "rate": 0.675,
+          "ci": [0.520177, 0.799155],
+          "deltaPts": 15.0,
+          "deltaCi": [2.5, 27.5],
+          "p": 0.070313,
+          "pHolm": 0.28125
+        },
+        {
+          "label": "0°",
+          "succeeded": 21,
+          "n": 40,
+          "rate": 0.525,
+          "ci": [0.374974, 0.670645]
+        },
+        {
+          "label": "+10°",
+          "succeeded": 19,
+          "n": 40,
+          "rate": 0.475,
+          "ci": [0.329355, 0.625026],
+          "deltaPts": -5.0,
+          "deltaCi": [-25.0, 15.0],
+          "p": 0.808594,
+          "pHolm": 1.0
+        },
+        {
+          "label": "+20°",
+          "succeeded": 11,
+          "n": 40,
+          "rate": 0.275,
+          "ci": [0.16108, 0.42835],
+          "deltaPts": -25.0,
+          "deltaCi": [-42.5, -7.5],
+          "p": 0.029602,
+          "pHolm": 0.177612
+        },
+        {
+          "label": "+30°",
+          "succeeded": 12,
+          "n": 40,
+          "rate": 0.3,
+          "ci": [0.180748, 0.4543],
+          "deltaPts": -22.5,
+          "deltaCi": [-40.0, -7.5],
+          "p": 0.03125,
+          "pHolm": 0.177612
+        }
+      ],
+      "trend": {
+        "p": 0.117134,
+        "layoutsFalling": 14,
+        "layoutsRising": 5,
+        "layoutsFlat": 1,
+        "preregistered": true
+      },
+      "directionTrends": [
+        {
+          "direction": "positive",
+          "label": "positive: counter-clockwise seen from above, the first run's direction",
+          "p": 0.006012,
+          "layoutsFalling": 13,
+          "layoutsRising": 4,
+          "layoutsFlat": 3
+        },
+        {
+          "direction": "negative",
+          "label": "negative: clockwise seen from above",
+          "p": 0.511475,
+          "layoutsFalling": 5,
+          "layoutsRising": 8,
+          "layoutsFlat": 7
+        }
+      ],
+      "mirror": [
+        {
+          "a": "−10°",
+          "b": "+10°",
+          "deltaPts": -20.0,
+          "deltaCi": [-37.5, -2.5],
+          "p": 0.076172,
+          "pHolm": 0.076172
+        },
+        {
+          "a": "−20°",
+          "b": "+20°",
+          "deltaPts": -40.0,
+          "deltaCi": [-55.0, -25.0],
+          "p": 0.000244,
+          "pHolm": 0.000732
+        },
+        {
+          "a": "−30°",
+          "b": "+30°",
+          "deltaPts": -30.0,
+          "deltaCi": [-50.0, -10.0],
+          "p": 0.026855,
+          "pHolm": 0.053711
+        }
+      ],
+      "confirmation": {
+        "of": "camera1",
+        "confirmed": false
+      },
+      "uncommitted": "run camera2-7x20x2-fresh, analysis by scripts/analyse.py at 0cb46c6, results not yet committed to the repository",
+      "verdict": "Not confirmed. The test fixed in advance, a trend over the size of the rotation in both directions, gave p = 0.117 (14 layouts fall, 5 rise); the plan required p < 0.05 and a fall. No angle differs from stock after Holm correction (smallest: 0.178)."
+    },
+    {
+      "id": "camera1",
+      "name": "Camera pose (orbit), first run, one direction",
       "run": "camera1-5x20x2",
       "runCommit": "697b16e",
       "episodes": 200,
@@ -84,7 +225,7 @@
         "layoutsFlat": 3,
         "posthoc": true
       },
-      "verdict": "Success falls as the camera moves: 70% at stock to 38% at 30 degrees; trend p = 0.007 over layouts. Trend test chosen after seeing the data; no single angle passes Holm (30 deg: 0.068). Pending confirmation on fresh seeds."
+      "verdict": "Exploratory, and not confirmed. In this run success fell from 70% at stock to 38% at 30 degrees, trend p = 0.007 over layouts, but the trend test was chosen after seeing the data and no single angle passes Holm (30 deg: 0.068). The confirmation run on fresh seeds did not confirm it."
     },
     {
       "id": "color",
@@ -309,14 +450,14 @@
     {
       "id": "camera-confirmation",
       "title": "Camera confirmation run",
-      "status": "pending",
-      "description": "Fresh seeds, camera rotated both directions; analysis fixed in advance in PLAN.md. Results not yet available."
+      "status": "done",
+      "description": "Done Dec 7: fresh seeds, the camera turned both ways, analysis fixed in advance in PLAN.md. The pre-registered test did not confirm a camera effect; the numbers are below. The results are not yet committed to the repository."
     },
     {
       "id": "camera-finetune",
       "title": "Fine-tune for camera robustness",
       "status": "scheduled",
-      "description": "Scheduled. Continue fine-tuning SmolVLA's action expert (about 100M parameters) on LIBERO-Spatial's 500 demos re-rendered with the camera orbited by up to ±35°, then evaluate stock against fine-tuned with the unchanged sweep on unused layouts and seeds. Training the night of Mon Dec 7, evaluation the night of Tue Dec 8; it fits in about 7.5 GB of the Mac's 16 GB. Design and analysis fixed in advance. No results yet."
+      "description": "Scheduled. Continue fine-tuning SmolVLA's action expert and state projection (97.5M of the checkpoint's 604.9M parameters; the rest stays frozen) on LIBERO-Spatial's 500 demos re-rendered with the camera orbited by up to ±35°, then evaluate stock against fine-tuned with the unchanged sweep on unused layouts and seeds. Training the night of Mon Dec 7, evaluation the night of Tue Dec 8; it fits in about 7.5 GB of the Mac's 16 GB. Design and analysis fixed in advance. No results yet."
     }
   ]
 }
