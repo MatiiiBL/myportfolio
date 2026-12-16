@@ -274,6 +274,13 @@
   color: var(--accent);
 }
 
+/* The card's own links (a findings page, the source), on the right, above the card's link. */
+.work-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .work-source {
   position: relative;
   z-index: 1;

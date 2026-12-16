@@ -27,6 +27,9 @@ const REPO = "https://github.com/MatiiiBL/vla-atlas";
 // Branch MatiiiBL/camera-robust-finetune, named in data/SOURCE.md: its PLAN.md:257-258 counts the
 // checkpoint's parameters.
 const FINETUNE_COMMIT = "f29cea0d6bf24d60c31e15158cdbd9d278158991";
+// The default branch on 2026-12-15, named in data/SOURCE.md: its analyse.py applies the plan's Holm
+// correction to the two direction trends, and its README gives the corrected values.
+const DOCS_COMMIT = "0dcc53b9e8ee7d2b6402c80e76ce347e1db5b642";
 const STATUS_LABEL = { pending: "Pending", scheduled: "Scheduled", done: "Done" } as const;
 const camera1 = factors.find((f) => f.id === "camera1");
 const camera2 = factors.find((f) => f.id === "camera2");
@@ -157,14 +160,30 @@ function Secondary({ factor }: { factor: Factor }) {
         </p>
         {directionTrends?.map((d) => (
           <p key={d.direction}>
-            Turning the camera one way only ({d.label}): trend p = {pText(d.p)}
+            Turning the camera one way only ({d.label}): trend p = {pText(d.p)}, {pText(d.pHolm)}{" "}
+            after Holm correction
             {d.layoutsFalling !== undefined && `; ${layoutCounts(d)}`}.
           </p>
         ))}
         {directionTrends && (
           <p>
-            These two p-values are uncorrected. The plan asked for Holm correction within this
-            table, but analyse.py reports no Holm value for the two direction trends.
+            The plan corrects the two direction trends together with Holm&apos;s method. The
+            analysis this page was built from wrote no Holm value for them, so the page computes it;
+            the repository&apos;s analysis script now does the same, and its README gives the same
+            values. Sources:{" "}
+            <SourceLink
+              repo={REPO}
+              commit={DOCS_COMMIT}
+              file="scripts/analyse.py"
+              line={[129, 131]}
+            >
+              scripts/analyse.py:129-131
+            </SourceLink>
+            ,{" "}
+            <SourceLink repo={REPO} commit={DOCS_COMMIT} file="README.md" line={[539, 541]}>
+              README.md:539-541
+            </SourceLink>
+            .
           </p>
         )}
       </div>
@@ -295,9 +314,9 @@ function CameraSummary() {
           {" "}
           In that run&apos;s secondary, exploratory tests the direction mattered: turning the camera
           counter-clockwise seen from above, the way the first run turned it, lowered success (trend
-          p = {pText(positive.p)}, uncorrected), and turning it clockwise did not (p ={" "}
-          {pText(negative.p)}, uncorrected). The plan names a confound for comparing directions: at
-          −30° a cabinet covers more of the table.
+          p = {pText(positive.p)}, {pText(positive.pHolm)} after Holm correction), and turning it
+          clockwise did not (p = {pText(negative.p)}). The plan names a confound for comparing
+          directions: at −30° a cabinet covers more of the table.
         </>
       )}{" "}
       Stock success also differed between the two runs: {pct(stock1.rate)} and {pct(stock2.rate)},

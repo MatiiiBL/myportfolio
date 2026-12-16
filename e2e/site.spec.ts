@@ -16,6 +16,13 @@ interface Route {
 const routes: Route[] = [
   { path: "./", status: 200, heading: profile.name },
   ...projects.map((p) => ({ path: `./projects/${p.slug}/`, status: 200, heading: p.name })),
+  ...projects.flatMap((p) =>
+    (p.subpages ?? []).map((s) => ({
+      path: `./projects/${p.slug}/${s.slug}/`,
+      status: 200,
+      heading: s.title,
+    })),
+  ),
   { path: "./no-such-page/", status: 404, heading: "Page not found" },
 ];
 
@@ -138,6 +145,14 @@ test("the static HTML carries the content, the metadata and the lazy page bodies
     expect(html).toContain(`<meta name="twitter:image" content="${image}">`);
     const png = await request.get(`./og/${p.slug}.png`);
     expect(png.headers()["content-type"]).toBe("image/png");
+    // A page under the deep dive has its own canonical address and shares the project's card.
+    for (const s of p.subpages ?? []) {
+      const sub = await (await request.get(`./projects/${p.slug}/${s.slug}/`)).text();
+      expect(sub).toContain(`<h1 class="project-name">${s.title}</h1>`);
+      expect(sub).toMatch(/<section[^>]+class="section"/);
+      expect(sub).toContain(`href="${profile.siteUrl}projects/${p.slug}/${s.slug}/"`);
+      expect(sub).toContain(`<meta property="og:image" content="${image}">`);
+    }
   }
   const notFound = await request.get("./no-such-page/");
   expect(notFound.status()).toBe(404);

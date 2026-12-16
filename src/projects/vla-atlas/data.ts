@@ -1,4 +1,5 @@
 import raw from "./data/results.json";
+import { holm } from "./stats";
 
 // The vla-atlas results, typed and checked. Every number on the page comes from data/results.json
 // (see data/SOURCE.md), so final results drop in by editing that file; the camera confirmation
@@ -35,6 +36,11 @@ export interface Trend {
 export interface DirectionTrend extends Trend {
   direction: "positive" | "negative";
   label: string;
+  /**
+   * Holm-adjusted over the run's direction trends, as the plan corrects them (PLAN.md:224-225).
+   * Computed here: analyse.py at the source commit writes no Holm value for them (see SOURCE.md).
+   */
+  pHolm: number;
 }
 
 /** A secondary comparison of a level with its mirror image: `b` (+θ) against `a` (−θ). */
@@ -59,8 +65,8 @@ export interface Factor {
   trend?: Trend;
   replication?: { run: string; runCommit: string; episodes: number; levels: Level[] };
   pooledSaidVsUnsaid?: { deltaPts: number; deltaCi: [number, number]; p: number };
-  earlierRun?: { run: string; episodes: number; layouts: number; seeds: number; note: string };
-  /** Secondary trends of each direction alone, uncorrected (analyse.py gives no Holm value). */
+  earlierRun?: EarlierRun;
+  /** Secondary trends of each direction alone, each with its Holm-adjusted p. */
   directionTrends?: DirectionTrend[];
   mirror?: MirrorPair[];
   /** Set on a confirmation run: the factor it checks and whether the rule fixed in advance held. */
@@ -71,6 +77,21 @@ export interface Factor {
    */
   uncommitted?: string;
   verdict: string;
+}
+
+/**
+ * A smaller run of the same factor before the one in `levels`. Its levels and trend, when given,
+ * are copied from its analysis.json like the main run's (the findings page charts them).
+ */
+export interface EarlierRun {
+  run: string;
+  runCommit?: string;
+  episodes: number;
+  layouts: number;
+  seeds: number;
+  note: string;
+  levels?: Level[];
+  trend?: Trend;
 }
 
 export interface PendingItem {
@@ -215,14 +236,23 @@ function factor(v: unknown, path: string): Factor {
   const earlierRun = opt(
     o,
     "earlierRun",
-    (x, p) => {
+    (x, p): EarlierRun => {
       const r = obj(x, p);
+      const runLayouts = count(r.layouts, `${p}.layouts`);
+      const runLevels = opt(r, "levels", levels, p);
+      if (runLevels) {
+        const episodes = runLevels.reduce((sum, l) => sum + l.n, 0);
+        if (episodes !== r.episodes) fail(`${p}.levels`, "must hold the run's episodes");
+      }
       return {
         run: str(r.run, `${p}.run`),
+        runCommit: opt(r, "runCommit", str, p),
         episodes: count(r.episodes, `${p}.episodes`),
-        layouts: count(r.layouts, `${p}.layouts`),
+        layouts: runLayouts,
         seeds: count(r.seeds, `${p}.seeds`),
         note: str(r.note, `${p}.note`),
+        levels: runLevels,
+        trend: opt(r, "trend", (t, q) => trendOf(t, q, runLayouts), p),
       };
     },
     path,
@@ -232,8 +262,8 @@ function factor(v: unknown, path: string): Factor {
   const directionTrends = opt(
     o,
     "directionTrends",
-    (x, p) =>
-      arr(x, p).map((d, i): DirectionTrend => {
+    (x, p) => {
+      const trends = arr(x, p).map((d, i): Omit<DirectionTrend, "pHolm"> => {
         const q = `${p}[${i}]`;
         const t = obj(d, q);
         if (t.direction !== "positive" && t.direction !== "negative")
@@ -243,7 +273,10 @@ function factor(v: unknown, path: string): Factor {
           direction: t.direction,
           label: str(t.label, `${q}.label`),
         };
-      }),
+      });
+      const adjusted = holm(trends.map((t) => t.p));
+      return trends.map((t, i): DirectionTrend => ({ ...t, pHolm: adjusted[i] ?? 1 }));
+    },
     path,
   );
   const mirror = opt(

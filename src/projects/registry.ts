@@ -14,3 +14,10 @@ export const projectPages: Record<string, LazyExoticComponent<ComponentType>> = 
   "vla-atlas": lazy(() => import("./vla-atlas/Page")),
   "motion-diffusion": lazy(() => import("./motion-diffusion/Page")),
 };
+
+// The pages under a deep dive (`subpages` in src/content/projects.ts), keyed "<slug>/<page>", one
+// module each at src/projects/<slug>/<page>/Page.tsx. The prerender finds a page's styles by that
+// path, and a unit test checks that the keys match the content.
+export const subpagePages: Record<string, LazyExoticComponent<ComponentType>> = {
+  "vla-atlas/findings": lazy(() => import("./vla-atlas/findings/Page")),
+};

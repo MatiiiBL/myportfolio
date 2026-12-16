@@ -9,6 +9,7 @@
       "docs/findings.html",
       "results/camera1-5x20x2/analysis.json",
       "results/colour2-9x20x3/analysis.json",
+      "results/lighting2-5x4x8/analysis.json",
       "results/lighting3-3x20x3/analysis.json",
       "results/colour3-green-3x20x3/analysis.json"
     ],
@@ -438,10 +439,71 @@
       },
       "earlierRun": {
         "run": "lighting2-5x4x8",
+        "runCommit": "ee40259",
         "episodes": 160,
         "layouts": 4,
         "seeds": 8,
-        "note": "dim-is-better gradient on 4 layouts did not hold on 20"
+        "note": "dim-is-better gradient on 4 layouts did not hold on 20",
+        "levels": [
+          {
+            "label": "0.15x",
+            "succeeded": 23,
+            "n": 32,
+            "rate": 0.7188,
+            "ci": [0.5463, 0.8444],
+            "deltaPts": 28.1,
+            "deltaCi": [6.2, 53.1],
+            "p": 0.25,
+            "pHolm": 1.0
+          },
+          {
+            "label": "0.35x",
+            "succeeded": 18,
+            "n": 32,
+            "rate": 0.5625,
+            "ci": [0.3933, 0.7183],
+            "deltaPts": 12.5,
+            "deltaCi": [-3.1, 25.0],
+            "p": 0.375,
+            "pHolm": 1.0
+          },
+          {
+            "label": "0.6x",
+            "succeeded": 16,
+            "n": 32,
+            "rate": 0.5,
+            "ci": [0.3363, 0.6637],
+            "deltaPts": 6.2,
+            "deltaCi": [-6.2, 18.8],
+            "p": 0.75,
+            "pHolm": 1.0
+          },
+          {
+            "label": "1x",
+            "succeeded": 14,
+            "n": 32,
+            "rate": 0.4375,
+            "ci": [0.2817, 0.6067]
+          },
+          {
+            "label": "1.6x",
+            "succeeded": 9,
+            "n": 32,
+            "rate": 0.2812,
+            "ci": [0.1556, 0.4537],
+            "deltaPts": -15.6,
+            "deltaCi": [-31.2, -3.1],
+            "p": 0.25,
+            "pHolm": 1.0
+          }
+        ],
+        "trend": {
+          "p": 0.125,
+          "layoutsFalling": 4,
+          "layoutsRising": 0,
+          "layoutsFlat": 0,
+          "posthoc": true
+        }
       },
       "verdict": "No effect survives correction on 20 layouts: dim +2 pts (Holm 1), bright -13 pts (p 0.09, Holm 0.18)."
     }

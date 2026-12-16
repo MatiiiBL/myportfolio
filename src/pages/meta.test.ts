@@ -4,7 +4,28 @@ import { absoluteUrl, metaFor, notFoundMeta, routePaths, sentenceTail } from "./
 
 describe("route metadata", () => {
   it("lists the home page and every project page, with a trailing slash", () => {
-    expect(routePaths).toEqual(["/", ...projects.map((p) => `/projects/${p.slug}/`)]);
+    expect(routePaths).toEqual([
+      "/",
+      ...projects.flatMap((p) => [
+        `/projects/${p.slug}/`,
+        ...(p.subpages ?? []).map((s) => `/projects/${p.slug}/${s.slug}/`),
+      ]),
+    ]);
+    expect(routePaths).toContain("/projects/vla-atlas/findings/");
+  });
+
+  it("describes each page under a deep dive from its own content", () => {
+    for (const p of projects) {
+      for (const s of p.subpages ?? []) {
+        for (const path of [`/projects/${p.slug}/${s.slug}`, `/projects/${p.slug}/${s.slug}/`]) {
+          const meta = metaFor(path);
+          expect(meta.title.startsWith(`${s.title}: `)).toBe(true);
+          expect(meta.description).toBe(s.description);
+          expect(meta.path).toBe(`/projects/${p.slug}/${s.slug}/`);
+          expect(meta.type).toBe("article");
+        }
+      }
+    }
   });
 
   it("describes each project page from its content", () => {
@@ -20,6 +41,9 @@ describe("route metadata", () => {
 
   it("treats unknown paths as not found", () => {
     expect(metaFor("/projects/nope/")).toBe(notFoundMeta);
+    expect(metaFor("/projects/vla-atlas/nope/")).toBe(notFoundMeta);
+    expect(metaFor("/projects/pulse/findings/")).toBe(notFoundMeta);
+    expect(metaFor("/projects/vla-atlas/findings/extra/")).toBe(notFoundMeta);
     expect(metaFor("/about")).toBe(notFoundMeta);
     expect(metaFor("/")).not.toBe(notFoundMeta);
   });

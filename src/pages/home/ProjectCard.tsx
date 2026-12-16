@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { Featured, MinorProject, Project } from "../../content/types";
 import { Chip } from "../../components/Chip";
 import { Stat } from "../../components/Stat";
-import { projectPath } from "../meta";
+import { projectPath, subpagePath } from "../meta";
 
 /** A flagship project: the whole card links to its deep dive; the source link sits on top. */
 export function ProjectCard({ project }: { project: Project }) {
@@ -34,7 +34,15 @@ export function ProjectCard({ project }: { project: Project }) {
         <span className="work-more" aria-hidden="true">
           Deep dive →
         </span>
-        <RepoLink name={project.name} repo={project.repo} note={project.repoNote} />
+        <span className="work-links">
+          {project.subpages?.map((page) => (
+            <Link key={page.slug} className="work-source" to={subpagePath(project.slug, page.slug)}>
+              {page.label}
+              <span className="visually-hidden"> of {project.name}</span> →
+            </Link>
+          ))}
+          <RepoLink name={project.name} repo={project.repo} note={project.repoNote} />
+        </span>
       </p>
     </article>
   );

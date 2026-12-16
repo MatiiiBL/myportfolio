@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { featured, minorProjects, projects, researchProjects, workProjects } from "./projects";
-import { projectPages } from "../projects/registry";
+import { projectPages, subpagePages } from "../projects/registry";
 
 describe("content", () => {
   it("gives every flagship project a page and a unique slug", () => {
     const slugs = projects.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(Object.keys(projectPages).sort()).toEqual([...slugs].sort());
+  });
+
+  it("gives every page under a deep dive a module, and no module without a page", () => {
+    const keys = projects.flatMap((p) => (p.subpages ?? []).map((s) => `${p.slug}/${s.slug}`));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(Object.keys(subpagePages).sort()).toEqual([...keys].sort());
   });
 
   it("links every project to its GitHub repository, or says the repository is private", () => {

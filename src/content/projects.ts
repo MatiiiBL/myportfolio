@@ -204,7 +204,7 @@ export const projects: Project[] = [
       "the task, in paired runs on the same starting layouts and seeds. A confirmation run with " +
       "its analysis fixed in advance did not confirm a camera effect (p = 0.117); in that run, " +
       "secondary, exploratory tests found that turning the camera one way lowered success " +
-      "(p = 0.006, uncorrected) and the other way did not (p = 0.511, uncorrected). Lighting, " +
+      "(p = 0.006, 0.012 after Holm correction) and the other way did not (p = 0.511). Lighting, " +
       "color and naming the color show no effect that survives Holm correction on 20 layouts.",
     stats: [
       {
@@ -212,9 +212,10 @@ export const projects: Project[] = [
         label: "camera trend, both directions, in a test fixed in advance: not confirmed",
       },
       {
-        value: "p 0.006",
+        value: "p 0.012",
         label:
-          "camera trend one way only, the other way p 0.511; secondary, exploratory, uncorrected",
+          "camera trend one way only, after Holm correction; the other way p 0.511; secondary, " +
+          "exploratory",
       },
       { value: "20", label: "starting layouts, the same at every level of a factor" },
     ],
@@ -222,6 +223,25 @@ export const projects: Project[] = [
     repo: gh("MatiiiBL/vla-atlas"),
     research: { state: "in-progress", label: "Camera effect not confirmed; fine-tune scheduled" },
     links: [],
+    // The findings write-up (src/projects/vla-atlas/findings/): the final camera and lighting
+    // results, and the quantisation follow-up by its design only while its runs are blinded.
+    subpages: [
+      {
+        slug: "findings",
+        label: "Findings",
+        title: "vla-atlas findings",
+        tagline:
+          "Where a small robot policy fails when one thing about its scene changes, and how " +
+          "sure each answer is.",
+        description:
+          "The vla-atlas results on one page: SmolVLA in LIBERO under camera and lighting " +
+          "changes, one factor at a time, in paired runs with Holm correction. The camera " +
+          "effect was not confirmed in a pre-registered run, and a dim-is-better lighting trend " +
+          "on 4 layouts vanished on 20. The quantisation follow-up is described by its design " +
+          "until its results come in.",
+        date: "Dec 2026",
+      },
+    ],
     date: "Dec 2026",
   },
   {
@@ -276,8 +296,9 @@ export const featured: Featured[] = [
     pitch:
       "Which scene changes break a vision-language-action policy: a confirmation run fixed in " +
       "advance did not confirm a camera effect (p = 0.117), though in that run a secondary, " +
-      "exploratory test found success fell when the camera turned one way (p = 0.006, " +
-      "uncorrected); lighting, color and naming the color show nothing that survives correction.",
+      "exploratory test found success fell when the camera turned one way (p = 0.006, 0.012 " +
+      "after Holm correction); lighting, color and naming the color show nothing that survives " +
+      "correction.",
     repo: gh("MatiiiBL/vla-atlas"),
   },
   {
