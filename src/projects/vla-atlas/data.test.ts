@@ -86,15 +86,20 @@ describe("the vla-atlas results", () => {
     const p = pText(c.trend?.p ?? 0);
     expect(project?.stats[0].value).toBe(`p ${p}`);
     expect(project?.stats[0].label).toMatch(/not confirmed/);
-    expect(project?.stats[1].value).toBe(`p ${pText(pos?.p ?? 0)}`);
+    expect(project?.stats[1].value).toBe(`p ${pText(pos?.pHolm ?? 0)}`);
+    expect(project?.stats[1].label).toMatch(/after Holm correction/);
     expect(project?.stats[1].label).toContain(`p ${pText(neg?.p ?? 0)}`);
-    expect(project?.stats[1].label).toMatch(/secondary, exploratory, uncorrected/);
+    expect(project?.stats[1].label).toMatch(/secondary, exploratory/);
     expect(project?.summary).toContain(`did not confirm a camera effect (p = ${p})`);
-    expect(project?.summary).toContain(`(p = ${pText(pos?.p ?? 0)}, uncorrected)`);
-    expect(project?.summary).toContain(`(p = ${pText(neg?.p ?? 0)}, uncorrected)`);
+    expect(project?.summary).toContain(
+      `(p = ${pText(pos?.p ?? 0)}, ${pText(pos?.pHolm ?? 0)} after Holm correction)`,
+    );
+    expect(project?.summary).toContain(`(p = ${pText(neg?.p ?? 0)})`);
     expect(project?.summary).not.toMatch(/Holm-corrected p-values/);
     expect(pitch).toContain(`did not confirm a camera effect (p = ${p})`);
-    expect(pitch).toContain(`(p = ${pText(pos?.p ?? 0)}, uncorrected)`);
+    expect(pitch).toContain(
+      `(p = ${pText(pos?.p ?? 0)}, ${pText(pos?.pHolm ?? 0)} after Holm correction)`,
+    );
     expect(project?.research?.label).toMatch(/not confirmed/);
   });
 

@@ -3,8 +3,9 @@
 // running JavaScript. The client then hydrates the markup.
 //
 // Input: dist/ (the client build, with its manifest) and dist-ssr/entry-server.js (the server
-// build of src/entry-server.tsx). Output: dist/index.html, dist/projects/<slug>/index.html,
-// dist/404.html and dist/sitemap.xml, each page with its own title, description, canonical
+// build of src/entry-server.tsx). Output: dist/index.html, dist/projects/<slug>/index.html (and
+// dist/projects/<slug>/<page>/index.html for each page under a deep dive), dist/404.html and
+// dist/sitemap.xml, each page with its own title, description, canonical
 // link, Open Graph and Twitter tags, plus the styles its lazy page needs.
 
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -61,11 +62,21 @@ function chunkStyles(key: string, seen = new Set<string>()): string[] {
 
 const entryStyles = chunkStyles("index.html");
 
-/** The lazy chunk that holds a route's page: the home page or a project page body. */
+/**
+ * The lazy chunk that holds a route's page: the home page, a project page body, or the body of a
+ * page under a project's deep dive (src/projects/<slug>/<page>/Page.tsx).
+ */
 function routeChunk(path: string): string | null {
   if (path === "/") return "src/pages/Home.tsx";
-  const slug = /^\/projects\/([^/]+)\/$/.exec(path)?.[1];
-  return slug ? `src/projects/${slug}/Page.tsx` : null;
+  const match = /^\/projects\/([^/]+)\/(?:([^/]+)\/)?$/.exec(path);
+  if (!match) return null;
+  const [, slug, page] = match;
+  return page ? `src/projects/${slug}/${page}/Page.tsx` : `src/projects/${slug}/Page.tsx`;
+}
+
+/** The project a route belongs to: its deep dive or a page under it. */
+function routeProject(path: string | null): Project | undefined {
+  return path ? server.projects.find((p) => path.startsWith(`/projects/${p.slug}/`)) : undefined;
 }
 
 /**
@@ -144,10 +155,11 @@ function personJsonLd(): string {
 
 /**
  * The share image of a route and its text alternative: a project page's own card (drawn by
- * scripts/share-assets.ts), and the home page's for every other route.
+ * scripts/share-assets.ts), also for the pages under its deep dive, and the home page's for
+ * every other route.
  */
 function shareImage(path: string | null): { url: string; alt: string } {
-  const project = server.projects.find((p) => path === `/projects/${p.slug}/`);
+  const project = routeProject(path);
   if (!project) {
     return {
       url: server.absoluteUrl("/og.png"),
@@ -211,7 +223,7 @@ function page(meta: RouteMeta, path: string | null, html: string): string {
 
 /** Guards against shipping a page whose lazy body did not render. */
 function check(path: string, html: string): void {
-  const project = server.projects.find((p) => path === `/projects/${p.slug}/`);
+  const project = routeProject(path);
   const expected = project
     ? ['class="project-name"', 'class="section"']
     : path === "/"

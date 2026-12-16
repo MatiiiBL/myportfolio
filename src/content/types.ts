@@ -39,7 +39,30 @@ export interface Project {
   research?: ResearchStatus;
   /** Extra links: docs, results, write-ups. */
   links: Link[];
+  /**
+   * Pages of the site under the project's deep dive, such as a findings write-up. The project's
+   * card on the home page and its deep dive link to each one.
+   */
+  subpages?: Subpage[];
   /** When it was built, e.g. "Nov 2026". */
+  date: string;
+}
+
+/**
+ * A page at /projects/<project slug>/<slug>/ whose body is src/projects/<project slug>/<slug>/
+ * Page.tsx (registered in src/projects/registry.ts).
+ */
+export interface Subpage {
+  slug: string;
+  /** The link text from the project's card and deep dive: "Findings". */
+  label: string;
+  /** The page's heading, e.g. "vla-atlas findings". */
+  title: string;
+  /** One sentence under the heading: what the page answers. */
+  tagline: string;
+  /** Two or three sentences for the meta description. */
+  description: string;
+  /** When it was written, e.g. "Dec 2026". */
   date: string;
 }
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { Project } from "../content/types";
 import { projects } from "../content/projects";
-import { projectPath } from "../pages/meta";
+import { projectPath, subpagePath } from "../pages/meta";
 import { Chip } from "./Chip";
 import { Stat } from "./Stat";
 import { TableOfContents } from "./TableOfContents";
@@ -41,6 +41,11 @@ export function ProjectLayout({ project, children }: ProjectLayoutProps) {
           ) : (
             <span className="project-private">{project.repoNote ?? "Repository private"}</span>
           )}
+          {project.subpages?.map((page) => (
+            <Link key={page.slug} to={subpagePath(project.slug, page.slug)}>
+              {page.label} →
+            </Link>
+          ))}
           {project.links.map((link) => (
             <a key={link.href} href={link.href}>
               {link.label} ↗

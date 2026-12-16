@@ -23,11 +23,22 @@ export const homeSections = [
   { id: "contact", label: "Contact" },
 ] as const;
 
-/** Every page that exists, as canonical paths. */
-export const routePaths: string[] = ["/", ...projects.map((p) => projectPath(p.slug))];
+/** Every page that exists, as canonical paths: each deep dive followed by its subpages. */
+export const routePaths: string[] = [
+  "/",
+  ...projects.flatMap((p) => [
+    projectPath(p.slug),
+    ...(p.subpages ?? []).map((s) => subpagePath(p.slug, s.slug)),
+  ]),
+];
 
 export function projectPath(slug: string): string {
   return `/projects/${slug}/`;
+}
+
+/** The path of a page under a project's deep dive, such as "/projects/vla-atlas/findings/". */
+export function subpagePath(project: string, page: string): string {
+  return `/projects/${project}/${page}/`;
 }
 
 /** The public URL of a canonical path. */
@@ -67,9 +78,19 @@ export function sentenceTail(sentence: string): string {
 export function metaFor(pathname: string): RouteMeta {
   const clean = pathname.replace(/\/+$/, "") || "/";
   if (clean === "/") return home;
-  const match = /^\/projects\/([^/]+)$/.exec(clean);
+  const match = /^\/projects\/([^/]+)(?:\/([^/]+))?$/.exec(clean);
   const project = match?.[1] ? projectBySlug(match[1]) : undefined;
   if (!project) return notFoundMeta;
+  if (match?.[2]) {
+    const page = project.subpages?.find((s) => s.slug === match[2]);
+    if (!page) return notFoundMeta;
+    return {
+      title: `${page.title}: ${sentenceTail(page.tagline)} · ${profile.name}`,
+      description: page.description,
+      path: subpagePath(project.slug, page.slug),
+      type: "article",
+    };
+  }
   return {
     title: `${project.name}: ${sentenceTail(project.tagline)} · ${profile.name}`,
     description: project.summary,

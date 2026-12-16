@@ -16,11 +16,12 @@ emoji.
 
 ## 2. Structure
 
-| Route              | Content                                                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                | Hero, featured (Apex, vla-atlas, minillm-metal, minillm, JARVIS: one line each), research (with status), selected work, experience, toolbox, about, contact  |
-| `/projects/<slug>` | One deep-dive page per flagship project: pulse, apex, vecdex, minillm, minillm-metal, tessera, precis, and the research projects vla-atlas, motion-diffusion |
-| anything else      | 404 page                                                                                                                                                     |
+| Route                     | Content                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                       | Hero, featured (Apex, vla-atlas, minillm-metal, minillm, JARVIS: one line each), research (with status), selected work, experience, toolbox, about, contact  |
+| `/projects/<slug>`        | One deep-dive page per flagship project: pulse, apex, vecdex, minillm, minillm-metal, tessera, precis, and the research projects vla-atlas, motion-diffusion |
+| `/projects/<slug>/<page>` | A page under a deep dive, listed in the project's `subpages`: today `/projects/vla-atlas/findings/`, the vla-atlas findings write-up                         |
+| anything else             | 404 page                                                                                                                                                     |
 
 Every route is prerendered to static HTML at build time, so deep links load with status 200 and
 search engines and link previews see the content without running JavaScript.
@@ -34,7 +35,7 @@ src/
   components/     shared components: Shell, ProjectLayout, Section, Stat, Chip, Figure, charts/, ...
   pages/          Home (and home/), NotFound, meta.ts (per-route title, description, canonical)
   projects/
-    registry.ts   slug -> lazy page module
+    registry.ts   slug -> lazy page module; "<slug>/<page>" -> a subpage's module
     <slug>/       Page.tsx (default export: the page body) + that project's visualizations,
                   data (data/*.json with a SOURCE note) and tests
   entry-server.tsx  renders a route to HTML for the prerender
@@ -97,6 +98,12 @@ tags) around the page body exported by `src/projects/<slug>/Page.tsx`. A body is
 3. **Results**: the key measurements as charts and small tables, each with its source.
 4. **How it works**: the architecture and the two or three design decisions that matter most.
 5. **Limits**: what it does not do yet.
+
+A project can also have pages under its deep dive (`subpages` in `src/content/projects.ts`), such
+as vla-atlas's findings write-up. `SubpageRoute` renders `SubpageLayout` (a link back to the deep
+dive, the page's kicker, title, tagline and links, without the stats and tags) around
+`src/projects/<slug>/<page>/Page.tsx`, built from the same sections and shared pieces. The
+project's card on the home page and its deep dive's header link to each one.
 
 Pages are code-split (lazy-loaded) so the home page stays light; a page's heavy data loads with
 it, never with the home page.

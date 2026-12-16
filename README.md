@@ -41,6 +41,8 @@ last two are research in progress; their pages mark pending results as pending:
 | vla-atlas        | A failure atlas of a vision-language-action policy in simulation.              | [/projects/vla-atlas/](https://matiiibl.github.io/myportfolio/projects/vla-atlas/)               | [MatiiiBL/vla-atlas](https://github.com/MatiiiBL/vla-atlas)                       |
 | motion-diffusion | A diffusion model that generates human motion from an action label.            | [/projects/motion-diffusion/](https://matiiibl.github.io/myportfolio/projects/motion-diffusion/) | [MatiiiBL/motion-diffusion](https://github.com/MatiiiBL/motion-diffusion)         |
 
+vla-atlas also has a findings page, [/projects/vla-atlas/findings/](https://matiiibl.github.io/myportfolio/projects/vla-atlas/findings/): its final camera and lighting results on one page, and its quantisation follow-up by design only, with slots that read "pending" until that study's blinded runs are analysed.
+
 The home page also features JARVIS (a voice front end to my coding agents; no page yet, repository private) and lists smaller projects (memo, WattsGood, ShellC). Each deep dive's page, visualizations and data live in `src/projects/<slug>/`.
 
 ## Run it
@@ -88,7 +90,8 @@ src/
   pages/            Home, NotFound, per-route metadata (meta.ts)
     home/           the HNSW search demo and the project cards
       intro/        the scroll intro over the hero (see below)
-  projects/         one folder per flagship project: its page, visualizations, data and tests
+  projects/         one folder per flagship project: its page, visualizations, data and tests;
+                    a subfolder per page under its deep dive (vla-atlas/findings/)
   entry-server.tsx  renders a route to HTML for the prerender
 scripts/
   prerender.ts      writes every route's static HTML, head tags and sitemap.xml into dist/

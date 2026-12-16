@@ -1,0 +1,55 @@
+/* The vla-atlas findings page. Colors only through the tokens. */
+
+.vla-inline-link {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* The setup table: a column of row names, then words. */
+.vla-setup th[scope="row"] {
+  width: 7rem;
+  vertical-align: top;
+}
+
+/* A strip of the policy's first frames, one per level; it scales with the figure. */
+.vla-strip {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-1);
+}
+
+/* The quantisation results section: a dashed card that says the results are not in yet. */
+.vla-placeholder {
+  max-width: var(--prose-width);
+  padding: var(--space-4) var(--space-5);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-2);
+  background: var(--surface);
+}
+
+.vla-placeholder p + p {
+  margin-top: var(--space-2);
+}
+
+.vla-placeholder p:not(.vla-status) {
+  color: var(--text-2);
+}
+
+/* "pending" in a slot: a word, never a number (docs/site.md, "Content rules"). */
+.vla-pending-word {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-style: italic;
+}
+
+.vla-slots td {
+  white-space: nowrap;
+}
+
+/* The links list: the shared .project-limits list, with a tighter gap between items. */
+.project-limits.vla-links li + li {
+  margin-top: var(--space-2);
+}

@@ -1,0 +1,81 @@
+{
+  "status": "blinded",
+  "expected": "Dec 2026",
+  "source": {
+    "repo": "MatiiiBL/vla-atlas",
+    "commit": "0dcc53b9e8ee7d2b6402c80e76ce347e1db5b642",
+    "design": "paper/quantization-robustness/PREREG.md",
+    "results": "results/quant/primary.json, results/quant/secondary.json (written once by scripts/analyze_quant.py after the last night)"
+  },
+  "arms": [
+    { "id": "ref", "quant": "fp32", "label": "Unquantised reference" },
+    { "id": "int8", "quant": "w8a8", "label": "int8 weights and inputs" },
+    { "id": "int4", "quant": "w4g32a8", "label": "int4 weights, int8 inputs" }
+  ],
+  "levels": [
+    { "id": "stock", "label": "Stock (0°, 1×)" },
+    { "id": "camera+20", "label": "Camera +20°" },
+    { "id": "camera+30", "label": "Camera +30°" },
+    { "id": "lighting0.15", "label": "Lighting 0.15×" },
+    { "id": "lighting1.6", "label": "Lighting 1.6×" }
+  ],
+  "tests": [
+    {
+      "id": "H1a",
+      "family": "primary",
+      "control": "ref",
+      "compared": "int8",
+      "shift": "camera",
+      "result": null
+    },
+    {
+      "id": "H1b",
+      "family": "primary",
+      "control": "ref",
+      "compared": "int4",
+      "shift": "camera",
+      "result": null
+    },
+    {
+      "id": "H2a",
+      "family": "secondary",
+      "control": "ref",
+      "compared": "int8",
+      "shift": "lighting",
+      "result": null
+    },
+    {
+      "id": "H2b",
+      "family": "secondary",
+      "control": "ref",
+      "compared": "int4",
+      "shift": "lighting",
+      "result": null
+    },
+    {
+      "id": "H2c",
+      "family": "secondary",
+      "control": "int8",
+      "compared": "int4",
+      "shift": "camera",
+      "result": null
+    }
+  ],
+  "rates": [
+    { "arm": "ref", "level": "stock", "result": null },
+    { "arm": "ref", "level": "camera+20", "result": null },
+    { "arm": "ref", "level": "camera+30", "result": null },
+    { "arm": "ref", "level": "lighting0.15", "result": null },
+    { "arm": "ref", "level": "lighting1.6", "result": null },
+    { "arm": "int8", "level": "stock", "result": null },
+    { "arm": "int8", "level": "camera+20", "result": null },
+    { "arm": "int8", "level": "camera+30", "result": null },
+    { "arm": "int8", "level": "lighting0.15", "result": null },
+    { "arm": "int8", "level": "lighting1.6", "result": null },
+    { "arm": "int4", "level": "stock", "result": null },
+    { "arm": "int4", "level": "camera+20", "result": null },
+    { "arm": "int4", "level": "camera+30", "result": null },
+    { "arm": "int4", "level": "lighting0.15", "result": null },
+    { "arm": "int4", "level": "lighting1.6", "result": null }
+  ]
+}
